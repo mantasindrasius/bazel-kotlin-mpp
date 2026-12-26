@@ -8,7 +8,7 @@ Bazel rules for Kotlin Multiplatform, using Kotlin 2.5.0 and Bazel 9.4.0.
 | --- | --- | --- |
 | JVM | `kt_mpp_library` | any `java_binary` / `java_test` |
 | JS | `kt_mpp_library` | `kt_mpp_js_binary` |
-| Native | `kt_mpp_library`, `kt_native_library`, `kt_native_import`, `kt_native_cinterop` | `kt_native_binary`, `kt_native_test` |
+| Native | `kt_mpp_library`, `kt_native_library`, `kt_native_import`, `kt_native_cinterop`, `kt_native_rust_interop` | `kt_native_binary`, `kt_native_test` |
 
 `rules_kotlin` 2.5.0 has no multiplatform, JS or Native rules, so this repo calls the Kotlin
 compiler directly. JVM outputs provide `JavaInfo`, so `java_*` targets can depend on them.
@@ -125,6 +125,31 @@ has no library for them. [`examples/cinterop`](examples/cinterop) gets its toolc
 [`bazel_cc_hermetic`](https://github.com/mantasindrasius/bazel-cc-hermetic), set up in [`MODULE.bazel`](MODULE.bazel)
 with the clang and system libraries that Kotlin/Native itself uses. It has no compiler
 that runs on Windows. The bindings for `macos_arm64` can be generated only on a Mac.
+
+### Calling Rust
+
+`kt_native_rust_interop` does the same for a `rust_static_library` of `rules_rust`. Kotlin calls the library's
+`extern "C"` functions, which a C header declares:
+
+```starlark
+rust_static_library(
+    name = "words",
+    srcs = ["words.rs"],  # #[unsafe(no_mangle)] pub unsafe extern "C" fn count_distinct_words(...)
+)
+
+kt_native_rust_interop(
+    name = "words_kt",
+    hdrs = ["words.h"],
+    library = ":words",
+    package_name = "example.words",
+)
+```
+
+Nothing checks that the header matches the Rust code, so keep them together or generate the header with cbindgen.
+
+Your workspace needs a Rust toolchain for each target platform (`extra_target_triples`), and the C++ toolchains above.
+For Windows use `x86_64-pc-windows-gnu`, not `msvc`. See [`examples/rust`](examples/rust) for a complete example, set
+up in [`MODULE.bazel`](MODULE.bazel).
 
 ## Build and test
 

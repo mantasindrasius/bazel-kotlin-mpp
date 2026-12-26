@@ -11,6 +11,7 @@ load(
     _kt_native_library = "kt_native_library",
     _kt_native_test = "kt_native_test",
 )
+load("//kotlin_mpp/private/native:rust.bzl", _kt_native_rust_interop = "kt_native_rust_interop")
 
 KtMppInfo = _KtMppInfo
 KtNativeInfo = _KtNativeInfo
@@ -20,4 +21,5 @@ kt_native_binary = _kt_native_binary
 kt_native_cinterop = _kt_native_cinterop
 kt_native_import = _kt_native_import
 kt_native_library = _kt_native_library
+kt_native_rust_interop = _kt_native_rust_interop
 kt_native_test = _kt_native_test

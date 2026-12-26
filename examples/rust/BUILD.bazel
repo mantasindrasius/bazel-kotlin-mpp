@@ -1,0 +1,45 @@
+load("@rules_rust//rust:defs.bzl", "rust_static_library")
+load("//kotlin_mpp:defs.bzl", "kt_native_binary", "kt_native_rust_interop", "kt_native_test")
+
+rust_static_library(
+    name = "words",
+    srcs = ["words.rs"],
+)
+
+kt_native_rust_interop(
+    name = "words_kt",
+    package_name = "example.rust",
+    hdrs = ["words.h"],
+    library = ":words",
+)
+
+[
+    kt_native_binary(
+        name = "app_" + target,
+        srcs = ["Main.kt"],
+        entry_point = "example.rust.main",
+        platform = "//kotlin_mpp/platforms:" + target,
+        deps = [":words_kt"],
+    )
+    for target in [
+        "linux_arm64",
+        "linux_x64",
+        "mingw_x64",
+    ]
+]
+
+# Runs on the build machine, whatever it is.
+kt_native_test(
+    name = "words_test",
+    size = "small",
+    srcs = ["WordsTest.kt"],
+    deps = [":words_kt"],
+)
+
+kt_native_test(
+    name = "words_test_linux_arm64",
+    size = "small",
+    srcs = ["WordsTest.kt"],
+    platform = "//kotlin_mpp/platforms:linux_arm64",
+    deps = [":words_kt"],
+)
