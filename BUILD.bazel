@@ -1,1 +1,24 @@
+load("@buildifier_prebuilt//:rules.bzl", "buildifier")
+
 exports_files(["MODULE.bazel"])
+
+# `bazel run //:buildifier` formats the Bazel files and fixes what it can;
+# `bazel run //:buildifier.check` only reports, and is what CI runs.
+_BUILDIFIER_EXCLUDES = [
+    "./.git/*",
+    "./.worktrees/*",
+]
+
+buildifier(
+    name = "buildifier",
+    exclude_patterns = _BUILDIFIER_EXCLUDES,
+    lint_mode = "fix",
+    mode = "fix",
+)
+
+buildifier(
+    name = "buildifier.check",
+    exclude_patterns = _BUILDIFIER_EXCLUDES,
+    lint_mode = "warn",
+    mode = "diff",
+)

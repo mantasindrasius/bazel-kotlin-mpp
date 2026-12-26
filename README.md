@@ -2,7 +2,7 @@
 
 Bazel rules for Kotlin Multiplatform, using Kotlin 2.5.0 and Bazel 9.4.0.
 
-> **Status:** initial scaffold. It has not been built yet; see [First build](#first-build).
+> **Status:** initial scaffold. The example builds for JVM and JS; only JVM has a test.
 
 | Platform | Compile | Link / run |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ kt_mpp_library(
 
 See [`examples/greeting`](examples/greeting) for a complete example.
 
-## First build
+## Build and test
 
 The first build downloads the Kotlin compiler (91 MB) and the Java toolchain.
 
@@ -42,4 +42,7 @@ bazel run //examples/greeting:app_jvm
 node bazel-bin/examples/greeting/app_js/app_js.js
 ```
 
-Commit the `MODULE.bazel.lock` that this generates.
+CI (`.github/workflows/ci.yml`) runs the build, the tests and `bazel run //:buildifier.check` on every pull request
+that is not a draft. `bazel run //:buildifier` fixes formatting.
+
+After a change to `MODULE.bazel`, run `bazel mod deps` and commit `MODULE.bazel.lock`; CI fails when it is out of date.

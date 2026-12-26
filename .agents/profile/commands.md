@@ -27,7 +27,10 @@ None separate. `bazel build --nobuild //...` checks that the Starlark loads and 
 
 ## Lint changed files
 
-None — no linter or formatter is set up.
+Lint covers every Bazel file, not only the changed ones, and takes a second: `bazel run //:buildifier.check`.
+Fix formatting, and the warnings that can be fixed automatically, with `bazel run //:buildifier`.
+
+There is no Kotlin linter.
 
 ## Run a command in one package
 
@@ -39,7 +42,12 @@ None — the repository has no shape check.
 
 ## PR readiness checks
 
-There is no CI. Run locally; both must pass:
+CI (`.github/workflows/ci.yml`, the check **Lint and test**) runs these on every pull request that is not a
+draft; run them locally before pushing. All must pass:
 
+- `bazel run //:buildifier.check`
 - `bazel build //...`
 - `bazel test //...`
+
+CI fails when `MODULE.bazel.lock` is out of date. After a change to `MODULE.bazel` or a module extension, run
+`bazel mod deps` and commit the lock file.

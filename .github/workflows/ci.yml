@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+    # The default types plus ready_for_review, so that a draft gets its first
+    # run when it is marked ready (the job below skips drafts).
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [master]
+
+# A new push to a pull request replaces the run in progress. Every run on
+# master has a group of its own, so that every merged commit gets a result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  bazel:
+    name: Lint and test
+    # Draft pull requests are not checked: a draft may hold tests that fail on
+    # purpose.
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}
+          repository-cache: true
+          # Pull requests restore the caches that runs on master saved, and
+          # save none of their own: caches count against the repository's
+          # quota, and a pull request's caches are of no use to any other.
+          cache-save: ${{ github.event_name != 'pull_request' }}
+
+      - name: Lint (buildifier)
+        run: bazel run --config=ci //:buildifier.check
+
+      # Build and test even when lint fails, so one run reports both. The build
+      # covers what no test does: the Kotlin/JS klibs and the linked JS.
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: bazel build --config=ci //...
+
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: bazel test --config=ci //...

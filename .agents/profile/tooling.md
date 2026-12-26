@@ -14,7 +14,9 @@ None — a stack is tracked by its registered `gh stack` and the PRs' changesets
 
 ## CI build tracing
 
-None — the repository has no CI.
+CI is one GitHub Actions workflow, `.github/workflows/ci.yml`, with one job, **Lint and test**. Find the failing run
+with `gh pr checks <N>`, read it with `gh run view <run-id> --log-failed`, and reproduce it locally with the same
+command. A job that fails within seconds and has no log did not start: `gh run view <run-id>` shows the reason.
 
 ## Implementation offload
 
