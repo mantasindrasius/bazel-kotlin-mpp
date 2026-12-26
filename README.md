@@ -151,6 +151,17 @@ Your workspace needs a Rust toolchain for each target platform (`extra_target_tr
 For Windows use `x86_64-pc-windows-gnu`, not `msvc`. See [`examples/rust`](examples/rust) for a complete example, set
 up in [`MODULE.bazel`](MODULE.bazel).
 
+### Code that runs before main
+
+Global C++ objects with a constructor, and Rust functions marked with the [`ctor`](https://crates.io/crates/ctor) crate,
+run before Kotlin's `main`. [`examples/ctor`](examples/ctor) uses both for file formats that register themselves.
+
+A linker leaves out code that nothing refers to, also when that code registers itself:
+
+- C++: set `alwayslink = True` on the `cc_library`.
+- Rust: keep the `ctor` function in the crate of the `rust_static_library`. A crate that only registers itself is left
+  out, unless the main crate calls a function of it that is marked `#[inline(never)]`.
+
 ## Build and test
 
 The first build downloads the Kotlin compiler (91 MB) and the Java toolchain. Native targets also download Kotlin/Native

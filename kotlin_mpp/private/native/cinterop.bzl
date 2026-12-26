@@ -5,16 +5,30 @@ load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo")
 load(":compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "generate_cinterop")
 
 def _static_libraries(ctx, linker_inputs):
-    """Returns the archives to embed, linked under names that cannot clash."""
-    result = []
+    """Returns the archives and object files to embed, linked under names that cannot clash."""
+    files = []
     for linker_input in linker_inputs:
         for library in linker_input.libraries:
             archive = library.pic_static_library or library.static_library
             if not archive:
                 fail("%s: %s has no static library to embed" % (ctx.label, linker_input.owner))
-            link = ctx.actions.declare_file("%s.libs/%d_%s" % (ctx.label.name, len(result), archive.basename))
-            ctx.actions.symlink(output = link, target_file = archive)
-            result.append(link)
+            if not library.alwayslink:
+                files.append(archive)
+                continue
+
+            # A linker takes from an archive only what something refers to, but keeps every object file.
+            objects = library.pic_objects or library.objects
+            if not objects:
+                fail("%s: %s is alwayslink, which needs its object files, but it has only an archive" % (ctx.label, linker_input.owner))
+            files.extend(objects)
+
+    # Kotlin/Native hands only files named *.a to the linker, which tells an object file by its content.
+    result = []
+    for file in files:
+        name = file.basename if file.extension == "a" else file.basename + ".a"
+        link = ctx.actions.declare_file("%s.libs/%d_%s" % (ctx.label.name, len(result), name))
+        ctx.actions.symlink(output = link, target_file = file)
+        result.append(link)
     return result
 
 def _kt_native_cinterop_impl(ctx):
