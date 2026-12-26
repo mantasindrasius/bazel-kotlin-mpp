@@ -42,16 +42,18 @@ kt_mpp_library(
     ]
 ]
 
-[
-    kt_native_test(
-        name = "system_test_" + target,
-        size = "small",
-        srcs = ["test/SystemInfoTest.kt"],
-        platform = "//kotlin_mpp/platforms:" + target,
-        deps = [":system"],
-    )
-    for target in [
-        "linux_arm64",
-        "linux_x64",
-    ]
-]
+# Runs on the build machine, whatever it is.
+kt_native_test(
+    name = "system_test",
+    size = "small",
+    srcs = ["test/SystemInfoTest.kt"],
+    deps = [":system"],
+)
+
+kt_native_test(
+    name = "system_test_linux_arm64",
+    size = "small",
+    srcs = ["test/SystemInfoTest.kt"],
+    platform = "//kotlin_mpp/platforms:linux_arm64",
+    deps = [":system"],
+)

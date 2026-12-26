@@ -1,7 +1,7 @@
 """The kt_mpp_library rule."""
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
-load("//kotlin_mpp/private/native:compile.bzl", "KONANC_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native")
+load("//kotlin_mpp/private/native:compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native")
 load(":common.bzl", "add_sources", "module_name", "new_args")
 load(":providers.bzl", "KtMppInfo", "KtNativeInfo")
 
@@ -118,7 +118,7 @@ Targets including `jvm` provide JavaInfo, so java_* and rules_kotlin targets can
 Targets including `native` are compiled for the build's target platform and provide KtNativeInfo, so kt_native_*
 targets can depend on them.
 Build a single platform with `--output_groups=jvm`, `--output_groups=js` or `--output_groups=native`.""",
-    attrs = KONANC_ATTR | {
+    attrs = KONAN_LAUNCHER_ATTR | {
         "common_srcs": attr.label_list(allow_files = [".kt"]),
         "deps": attr.label_list(providers = [KtMppInfo], doc = "Multiplatform dependencies."),
         "js_srcs": attr.label_list(allow_files = [".kt"]),

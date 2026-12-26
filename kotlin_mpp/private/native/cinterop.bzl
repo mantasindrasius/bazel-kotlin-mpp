@@ -2,7 +2,7 @@
 
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo")
-load(":compile.bzl", "KONANC_ATTR", "NATIVE_TOOLCHAIN_TYPE", "generate_cinterop")
+load(":compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "generate_cinterop")
 
 def _static_libraries(ctx, linker_inputs):
     """Returns the archives to embed, linked under names that cannot clash."""
@@ -50,7 +50,7 @@ kt_native_cinterop = rule(
 Generates Kotlin bindings for the headers of `library`, a `cc_library` or any other target with CcInfo. The library and
 everything it depends on are built by the C++ toolchain of the platform the Kotlin program is for, and are embedded in
 the klib. C++ code needs an `extern "C"` header, and a toolchain that uses libstdc++, as Kotlin/Native does.""",
-    attrs = KONANC_ATTR | {
+    attrs = KONAN_LAUNCHER_ATTR | {
         "copts": attr.string_list(doc = "Extra flags for reading the headers."),
         "deps": attr.label_list(
             doc = "Other bindings whose types the headers use.",

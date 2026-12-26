@@ -50,3 +50,49 @@ jobs:
       - name: Test
         if: ${{ !cancelled() }}
         run: bazel test --config=ci //...
+
+  # Kotlin/Native has a compiler of its own for each kind of build machine. The job above covers Linux.
+  hosts:
+    name: Kotlin/Native on ${{ matrix.name }}
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            os: macos-26
+            # bazel_cc_hermetic has compilers for this host too, so C++ is cross-compiled as well.
+            build: //examples/cinterop:app_linux_arm64 //examples/cinterop:app_linux_x64 //examples/cinterop:app_mingw_x64
+          - name: Windows
+            os: windows-2025
+            build: ""
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Git Bash would turn a label such as //examples into a path.
+      MSYS2_ARG_CONV_EXCL: "*"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+        with:
+          bazelisk-cache: true
+          repository-cache: true
+          cache-save: ${{ github.event_name != 'pull_request' }}
+
+      - name: Link for every platform
+        run: >-
+          bazel build --config=ci --keep_going //examples/native:app_linux_arm32_hfp //examples/native:app_linux_arm64
+          //examples/native:app_linux_x64 //examples/native:app_mingw_x64 ${{ matrix.build }}
+
+      - name: Test on this machine
+        if: ${{ !cancelled() }}
+        run: bazel test --config=ci //examples/native:system_test
+
+      # The C++ compiler of Xcode builds the library, as in a workspace without toolchains of its own.
+      - name: Test C interop on this machine
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        run: bazel test --config=ci --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=0 //examples/cinterop:words_test

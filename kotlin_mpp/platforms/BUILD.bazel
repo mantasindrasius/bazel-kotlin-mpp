@@ -6,16 +6,16 @@ package(default_visibility = ["//visibility:public"])
 [
     platform(
         name = target,
-        constraint_values = info.constraints,
+        constraint_values = constraints,
     )
-    for target, info in KONAN_TARGETS.items()
+    for target, constraints in KONAN_TARGETS.items()
 ]
 
 # For `select()`, when the OS alone (`@platforms//os:linux`) is not enough.
 [
     config_setting(
         name = "is_" + target,
-        constraint_values = info.constraints,
+        constraint_values = constraints,
     )
-    for target, info in KONAN_TARGETS.items()
+    for target, constraints in KONAN_TARGETS.items()
 ]

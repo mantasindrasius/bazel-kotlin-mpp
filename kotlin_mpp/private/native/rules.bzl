@@ -1,9 +1,9 @@
 """The kt_native_* rules."""
 
 load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo")
-load(":compile.bzl", "KONANC_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native", "link_native", "native_toolchain")
+load(":compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native", "link_native", "native_toolchain")
 
-_COMMON_ATTRS = KONANC_ATTR | {
+_COMMON_ATTRS = KONAN_LAUNCHER_ATTR | {
     "associates": attr.label_list(
         doc = "Dependencies whose `internal` declarations are visible, e.g. the library a test covers.",
         providers = [KtNativeInfo],
@@ -112,11 +112,13 @@ def _kt_native_test_impl(ctx):
     elif not toolchain.can_run:
         command = 'echo "Cannot run a %s test on this host." >&2 && exit 1 #' % toolchain.target
 
-    launcher = ctx.actions.declare_file(ctx.label.name)
+    # A Windows program runs on a Windows host, which needs no emulator but cannot run a shell script.
+    batch = toolchain.can_run and toolchain.target.startswith("mingw")
+    launcher = ctx.actions.declare_file(ctx.label.name + (".bat" if batch else ""))
     ctx.actions.expand_template(
-        template = ctx.file._launcher,
+        template = ctx.file._batch_launcher if batch else ctx.file._launcher,
         output = launcher,
-        substitutions = {"%{command}": command},
+        substitutions = {"%{command}": command, "%{program}": program.basename},
         is_executable = True,
     )
     return [
@@ -128,6 +130,10 @@ kt_native_test = rule(
     implementation = _kt_native_test_impl,
     doc = "Runs the `kotlin.test` tests in `srcs` on the target platform, under an emulator when there is one.",
     attrs = _RUNNABLE_ATTRS | {
+        "_batch_launcher": attr.label(
+            allow_single_file = True,
+            default = "//kotlin_mpp/private/native:test_launcher.bat.tpl",
+        ),
         "_launcher": attr.label(
             allow_single_file = True,
             default = "//kotlin_mpp/private/native:test_launcher.sh.tpl",

@@ -1,7 +1,9 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+@file:OptIn(kotlin.experimental.ExperimentalNativeApi::class, kotlinx.cinterop.ExperimentalForeignApi::class)
 
 package example.words
 
+import kotlin.native.OsFamily
+import kotlin.native.Platform
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -21,6 +23,6 @@ class WordsTest {
         val separator = path_separator().toInt().toChar()
 
         // Then
-        assertEquals('/', separator)
+        assertEquals(if (Platform.osFamily == OsFamily.WINDOWS) '\\' else '/', separator)
     }
 }

@@ -3,7 +3,7 @@
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive", "http_file")
 load("//kotlin_mpp/private:versions.bzl", "KOTLIN_VERSION")
 load("//kotlin_mpp/private/native:klib_repository.bzl", "klib_repository", "klib_url_path")
-load("//kotlin_mpp/private/native:targets.bzl", "KONAN_DEPS", "KONAN_DIST")
+load("//kotlin_mpp/private/native:targets.bzl", "KONAN_DEPS", "KONAN_HOSTS")
 
 _COMPILER_SHA256 = "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27"
 
@@ -35,13 +35,14 @@ def _kotlin_mpp_impl(module_ctx):
         strip_prefix = "kotlinc",
         urls = ["https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-compiler-{v}.zip".format(v = KOTLIN_VERSION)],
     )
-    http_archive(
-        name = "kotlin_native_dist",
-        build_file = Label("//kotlin_mpp/private/native:dist.BUILD.bazel"),
-        sha256 = KONAN_DIST.sha256,
-        strip_prefix = KONAN_DIST.dir.format(version = KOTLIN_VERSION),
-        urls = [KONAN_DIST.url.format(version = KOTLIN_VERSION)],
-    )
+    for host, info in KONAN_HOSTS.items():
+        http_archive(
+            name = "kotlin_native_dist_" + host,
+            build_file = Label("//kotlin_mpp/private/native:dist.BUILD.bazel"),
+            sha256 = info.dist.sha256,
+            strip_prefix = info.dist.dir.format(version = KOTLIN_VERSION),
+            urls = [info.dist.url.format(version = KOTLIN_VERSION)],
+        )
     for key, dep in KONAN_DEPS.items():
         http_archive(
             name = "kotlin_native_" + key,

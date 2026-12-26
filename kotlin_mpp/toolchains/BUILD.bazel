@@ -1,4 +1,4 @@
-load("//kotlin_mpp/private/native:targets.bzl", "KONAN_TARGETS")
+load("//kotlin_mpp/private/native:targets.bzl", "KONAN_HOSTS", "KONAN_TARGETS")
 
 toolchain_type(
     name = "native_toolchain_type",
@@ -7,14 +7,12 @@ toolchain_type(
 
 [
     toolchain(
-        name = "native_linux_x64_to_" + target,
-        exec_compatible_with = [
-            "@platforms//cpu:x86_64",
-            "@platforms//os:linux",
-        ],
-        target_compatible_with = info.constraints,
-        toolchain = "//kotlin_mpp/private/native:toolchain_" + target,
+        name = "native_%s_to_%s" % (host, target),
+        exec_compatible_with = info.constraints,
+        target_compatible_with = constraints,
+        toolchain = "//kotlin_mpp/private/native:toolchain_%s_to_%s" % (host, target),
         toolchain_type = ":native_toolchain_type",
     )
-    for target, info in KONAN_TARGETS.items()
+    for host, info in KONAN_HOSTS.items()
+    for target, constraints in KONAN_TARGETS.items()
 ]

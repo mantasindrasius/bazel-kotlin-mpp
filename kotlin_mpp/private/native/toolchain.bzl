@@ -1,7 +1,7 @@
 """The Kotlin/Native toolchain rule."""
 
 load("@rules_java//java/common:java_common.bzl", "java_common")
-load(":targets.bzl", "KONAN_DEPS", "KONAN_TARGETS")
+load(":targets.bzl", "KONAN_DEPS", "KONAN_HOSTS", "KONAN_TARGETS")
 
 def _kt_native_toolchain_impl(ctx):
     java = ctx.attr._java_runtime[java_common.JavaRuntimeInfo]
@@ -43,27 +43,27 @@ kt_native_toolchain = rule(
 )
 
 def kt_native_toolchains(name):
-    """Declares a toolchain for every target. Its archives are fetched only when it is used.
+    """Declares a toolchain for every host and target. Its archives are fetched only when it is used.
 
     Args:
-        name: prefix of the toolchain names, which are `<name>_<target>`.
+        name: prefix of the toolchain names, which are `<name>_<host>_to_<target>`.
     """
-    dist = "@kotlin_native_dist//:"
-    for target, info in KONAN_TARGETS.items():
-        gcc = "gcc_" + target
-        emulator = info.emulator
-        kt_native_toolchain(
-            name = "%s_%s" % (name, target),
-            cache = dist + "cache_" + target,
-            can_link = info.can_link,
-            can_run = info.can_run,
-            compiler = dist + "compiler",
-            emulator = "@kotlin_native_%s//:%s/%s" % (emulator[0], KONAN_DEPS[emulator[0]].dir, emulator[1]) if emulator else None,
-            platform_klibs = dist + "platform_" + target,
-            sysroot = "@kotlin_native_%s//:sysroot" % gcc if emulator else None,
-            sysroot_path = "%s/%s" % (KONAN_DEPS[gcc].dir, info.sysroot) if emulator else "",
-            tags = ["manual"],
-            target = target,
-            visibility = ["//visibility:public"],
-            deps = {"@kotlin_native_%s//:files" % d: KONAN_DEPS[d].dir for d in info.deps},
-        )
+    for host, info in KONAN_HOSTS.items():
+        dist = "@kotlin_native_dist_%s//:" % host
+        for target in KONAN_TARGETS:
+            emulator = info.emulators.get(target)
+            kt_native_toolchain(
+                name = "%s_%s_to_%s" % (name, host, target),
+                cache = dist + "cache_" + target,
+                can_link = target in info.links,
+                can_run = target == host or emulator != None,
+                compiler = dist + "compiler",
+                emulator = "@kotlin_native_%s//:%s/%s" % (emulator.dep, KONAN_DEPS[emulator.dep].dir, emulator.file) if emulator else None,
+                platform_klibs = dist + "platform_" + target,
+                sysroot = "@kotlin_native_%s//:sysroot" % emulator.sysroot_dep if emulator else None,
+                sysroot_path = "%s/%s" % (KONAN_DEPS[emulator.sysroot_dep].dir, emulator.sysroot) if emulator else "",
+                tags = ["manual"],
+                target = target,
+                visibility = ["//visibility:public"],
+                deps = {"@kotlin_native_%s//:files" % d: KONAN_DEPS[d].dir for d in info.links.get(target, [])},
+            )

@@ -46,15 +46,18 @@ kt_native_binary(
 )
 ```
 
-The build machine must be Linux x64:
+Native targets build on the machines that JetBrains publishes the compiler for: Linux x64, a Mac with Apple silicon,
+and Windows x64. Each compiles libraries for every platform. Programs and tests depend on the machine:
 
-| Platform | Libraries | Programs | Tests |
+| Platform | On Linux x64 | On a Mac | On Windows x64 |
 | --- | --- | --- | --- |
-| `linux_x64` | yes | yes | yes |
-| `linux_arm64` | yes | yes | yes, under QEMU |
-| `linux_arm32_hfp` (deprecated by Kotlin) | yes | yes | no |
-| `mingw_x64` (Windows) | yes | yes | no |
-| `macos_arm64` | yes | no, needs a Mac | no |
+| `linux_x64` | programs, tests | programs | programs |
+| `linux_arm64` | programs, tests under QEMU | programs | programs |
+| `linux_arm32_hfp` (deprecated by Kotlin) | programs | programs | programs |
+| `macos_arm64` | no | programs, tests | no |
+| `mingw_x64` (Windows) | programs | programs | programs, tests |
+
+Linking for `macos_arm64` uses the Xcode of the Mac, version 15.4 or later.
 
 ### Dependencies that differ by OS
 
@@ -120,7 +123,8 @@ Your workspace needs a C++ toolchain for each target platform. For C++ code it m
 does, so zig works for C only. Turn off zig's checks for undefined behavior (`-fno-sanitize=undefined`): Kotlin/Native
 has no library for them. [`examples/cinterop`](examples/cinterop) gets its toolchains from
 [`bazel_cc_hermetic`](https://github.com/mantasindrasius/bazel-cc-hermetic), set up in [`MODULE.bazel`](MODULE.bazel)
-with the clang and system libraries that Kotlin/Native itself uses. The bindings cannot be generated for `macos_arm64`.
+with the clang and system libraries that Kotlin/Native itself uses. It has no compiler
+that runs on Windows. The bindings for `macos_arm64` can be generated only on a Mac.
 
 ## Build and test
 

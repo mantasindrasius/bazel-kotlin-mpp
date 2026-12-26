@@ -1,12 +1,19 @@
+load("@rules_java//java:defs.bzl", "java_library")
 load(":toolchain.bzl", "kt_native_toolchains")
 
 exports_files(
     [
         "dep.BUILD.bazel",
         "dist.BUILD.bazel",
-        "konanc.sh",
+        "test_launcher.bat.tpl",
         "test_launcher.sh.tpl",
     ],
+    visibility = ["//visibility:public"],
+)
+
+java_library(
+    name = "konan_launcher",
+    srcs = ["KonanLauncher.java"],
     visibility = ["//visibility:public"],
 )
 
