@@ -8,7 +8,7 @@ Bazel rules for Kotlin Multiplatform, using Kotlin 2.5.0 and Bazel 9.4.0.
 | --- | --- | --- |
 | JVM | `kt_mpp_library` | any `java_binary` / `java_test` |
 | JS | `kt_mpp_library` | `kt_mpp_js_binary` |
-| Native | `kt_mpp_library`, `kt_native_library`, `kt_native_import` | `kt_native_binary`, `kt_native_test` |
+| Native | `kt_mpp_library`, `kt_native_library`, `kt_native_import`, `kt_native_cinterop` | `kt_native_binary`, `kt_native_test` |
 
 `rules_kotlin` 2.5.0 has no multiplatform, JS or Native rules, so this repo calls the Kotlin
 compiler directly. JVM outputs provide `JavaInfo`, so `java_*` targets can depend on them.
@@ -92,7 +92,35 @@ use_repo(kotlin_mpp, "kotlinx_io_bytestring")
 
 A library's own dependencies are not resolved: declare each with `native_klib` and list it in `deps`.
 
-See [`examples/native`](examples/native) for a complete example. C interop is not implemented.
+See [`examples/native`](examples/native) for a complete example.
+
+### Calling C and C++
+
+`kt_native_cinterop` makes a `cc_library` callable from Kotlin. Bazel builds the library, and all it depends on, for the
+platform the Kotlin program is for, and embeds it in the klib:
+
+```starlark
+cc_library(
+    name = "words",
+    srcs = ["words.cc"],
+    hdrs = ["words.h"],  # C++ needs an extern "C" header
+)
+
+kt_native_cinterop(
+    name = "words_kt",
+    library = ":words",
+    package_name = "example.words",
+)
+```
+
+List `:words_kt` in the `deps` of a `kt_native_*` target, or in `native_deps`. By default the bindings cover the `hdrs`
+of `library`, not what those include; name other headers with `hdrs`.
+
+Your workspace needs a C++ toolchain for each target platform. For C++ code it must use libstdc++, as Kotlin/Native
+does, so zig works for C only. Turn off zig's checks for undefined behavior (`-fno-sanitize=undefined`): Kotlin/Native
+has no library for them. [`examples/cinterop`](examples/cinterop) gets its toolchains from
+[`bazel_cc_hermetic`](https://github.com/mantasindrasius/bazel-cc-hermetic), set up in [`MODULE.bazel`](MODULE.bazel)
+with the clang and system libraries that Kotlin/Native itself uses. The bindings cannot be generated for `macos_arm64`.
 
 ## Build and test
 
