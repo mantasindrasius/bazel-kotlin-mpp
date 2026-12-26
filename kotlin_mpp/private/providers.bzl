@@ -1,0 +1,10 @@
+"""Providers shared by the multiplatform rules."""
+
+KtMppInfo = provider(
+    doc = "Per-platform outputs of a Kotlin multiplatform library.",
+    fields = {
+        "js_klib": "This library's Kotlin/JS klib, or None if it does not target JS.",
+        "platforms": "List of platforms the library targets.",
+        "transitive_js_klibs": "depset of klibs needed to compile or link against this library.",
+    },
+)

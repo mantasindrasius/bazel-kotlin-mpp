@@ -1,0 +1,142 @@
+"""The kt_mpp_library rule."""
+
+load("@rules_java//java/common:java_info.bzl", "JavaInfo")
+load(":providers.bzl", "KtMppInfo")
+
+_PLATFORMS = ["jvm", "js"]
+
+def _module_name(label):
+    return "_".join([p for p in [label.package.replace("/", "_"), label.name] if p])
+
+def _new_args(ctx):
+    args = ctx.actions.args()
+    args.set_param_file_format("multiline")
+    args.use_param_file("@%s")
+    return args
+
+def _add_sources(args, platform, common_srcs, platform_srcs):
+    """Adds sources, modelling the platform fragment as a refinement of common."""
+    if common_srcs:
+        args.add("-Xmulti-platform")
+        args.add("-Xfragments=common," + platform)
+        args.add("-Xfragment-refines=%s:common" % platform)
+        args.add_all(common_srcs, format_each = "-Xfragment-sources=common:%s")
+        args.add_all(platform_srcs, format_each = "-Xfragment-sources=%s:%%s" % platform)
+    args.add_all(common_srcs)
+    args.add_all(platform_srcs)
+
+def _compile_jvm(ctx):
+    deps = [d[JavaInfo] for d in ctx.attr.deps + ctx.attr.jvm_deps + [ctx.attr._stdlib_jvm]]
+    classpath = depset(transitive = [d.transitive_compile_time_jars for d in deps])
+    jar = ctx.actions.declare_file(ctx.label.name + ".jar")
+
+    args = _new_args(ctx)
+    args.add("-no-stdlib")
+    args.add("-no-reflect")
+    args.add("-jvm-target", ctx.attr.jvm_target)
+    args.add("-module-name", _module_name(ctx.label))
+    args.add_joined("-classpath", classpath, join_with = ctx.configuration.host_path_separator)
+    args.add("-d", jar)
+    args.add_all(ctx.attr.kotlinc_opts)
+    _add_sources(args, "jvm", ctx.files.common_srcs, ctx.files.jvm_srcs)
+
+    ctx.actions.run(
+        executable = ctx.executable._kotlinc_jvm,
+        arguments = [args],
+        inputs = depset(ctx.files.common_srcs + ctx.files.jvm_srcs, transitive = [classpath]),
+        outputs = [jar],
+        mnemonic = "KotlinMppJvm",
+        progress_message = "Compiling Kotlin/JVM %{label}",
+    )
+    return jar, JavaInfo(
+        output_jar = jar,
+        # Not an ijar: ijar strips the bodies of Kotlin inline functions.
+        compile_jar = jar,
+        deps = deps,
+    )
+
+def _compile_js(ctx, dep_klibs):
+    klib = ctx.actions.declare_file(ctx.label.name + ".js.klib")
+
+    args = _new_args(ctx)
+    args.add("-Xir-produce-klib-file")
+    args.add("-ir-output-dir", klib.dirname)
+    args.add("-ir-output-name", klib.basename[:-len(".klib")])
+    args.add("-Xir-module-name=" + _module_name(ctx.label))
+    args.add_joined("-libraries", dep_klibs, join_with = ctx.configuration.host_path_separator)
+    args.add_all(ctx.attr.kotlinc_opts)
+    _add_sources(args, "js", ctx.files.common_srcs, ctx.files.js_srcs)
+
+    ctx.actions.run(
+        executable = ctx.executable._kotlinc_js,
+        arguments = [args],
+        inputs = depset(ctx.files.common_srcs + ctx.files.js_srcs, transitive = [dep_klibs]),
+        outputs = [klib],
+        mnemonic = "KotlinMppJs",
+        progress_message = "Compiling Kotlin/JS %{label}",
+    )
+    return klib
+
+def _kt_mpp_library_impl(ctx):
+    platforms = ctx.attr.platforms
+    if not platforms:
+        fail("platforms must not be empty")
+    for p in platforms:
+        if p not in _PLATFORMS:
+            fail("unknown platform %r, expected one of %s" % (p, _PLATFORMS))
+        for d in ctx.attr.deps:
+            if p not in d[KtMppInfo].platforms:
+                fail("%s targets %s but its dependency %s does not" % (ctx.label, p, d.label))
+    for p, srcs in {"js": ctx.files.js_srcs, "jvm": ctx.files.jvm_srcs}.items():
+        if srcs and p not in platforms:
+            fail("%s_srcs is set but platforms does not include %r" % (p, p))
+        if p in platforms and not srcs and not ctx.files.common_srcs:
+            fail("no sources for platform %r" % p)
+
+    providers = []
+    groups = {}
+    js_klib = None
+    js_klibs = depset()
+
+    if "jvm" in platforms:
+        jar, java_info = _compile_jvm(ctx)
+        providers.append(java_info)
+        groups["jvm"] = depset([jar])
+    if "js" in platforms:
+        dep_klibs = depset(
+            ctx.files._stdlib_js,
+            transitive = [d[KtMppInfo].transitive_js_klibs for d in ctx.attr.deps],
+        )
+        js_klib = _compile_js(ctx, dep_klibs)
+        js_klibs = depset([js_klib], transitive = [dep_klibs])
+        groups["js"] = depset([js_klib])
+
+    return providers + [
+        DefaultInfo(files = depset(transitive = groups.values())),
+        KtMppInfo(platforms = platforms, js_klib = js_klib, transitive_js_klibs = js_klibs),
+        OutputGroupInfo(**groups),
+    ]
+
+kt_mpp_library = rule(
+    implementation = _kt_mpp_library_impl,
+    doc = """A Kotlin library compiled once per platform from shared and platform sources.
+
+`expect` declarations in `common_srcs` are matched with `actual` declarations in `<platform>_srcs`.
+Targets including `jvm` provide JavaInfo, so java_* and rules_kotlin targets can depend on them.
+Build a single platform with `--output_groups=jvm` or `--output_groups=js`.""",
+    attrs = {
+        "common_srcs": attr.label_list(allow_files = [".kt"]),
+        "deps": attr.label_list(providers = [KtMppInfo], doc = "Multiplatform dependencies."),
+        "js_srcs": attr.label_list(allow_files = [".kt"]),
+        "jvm_deps": attr.label_list(providers = [JavaInfo], doc = "JVM-only dependencies."),
+        "jvm_srcs": attr.label_list(allow_files = [".kt"]),
+        "jvm_target": attr.string(default = "17"),
+        "kotlinc_opts": attr.string_list(doc = "Extra flags for every platform's compiler."),
+        "platforms": attr.string_list(default = _PLATFORMS),
+        "_kotlinc_js": attr.label(default = ":kotlinc_js", executable = True, cfg = "exec"),
+        "_kotlinc_jvm": attr.label(default = ":kotlinc_jvm", executable = True, cfg = "exec"),
+        "_stdlib_js": attr.label(default = "@kotlin_mpp_compiler//:stdlib_js"),
+        "_stdlib_jvm": attr.label(default = "@kotlin_mpp_compiler//:stdlib_jvm", providers = [JavaInfo]),
+    },
+    fragments = ["java"],
+)

@@ -1,0 +1,6 @@
+/bazel-*
+/user.bazelrc
+.DS_Store
+.idea/
+.ijwb/
+.bazelbsp/
