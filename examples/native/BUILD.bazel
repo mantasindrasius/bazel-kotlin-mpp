@@ -1,0 +1,57 @@
+load("//kotlin_mpp:defs.bzl", "kt_mpp_library", "kt_native_binary", "kt_native_library", "kt_native_test")
+
+# Two libraries with the same API, one for each family of OSes.
+kt_native_library(
+    name = "paths_posix",
+    srcs = ["posix/Paths.kt"],
+)
+
+kt_native_library(
+    name = "paths_windows",
+    srcs = ["windows/Paths.kt"],
+    target_compatible_with = ["@platforms//os:windows"],
+)
+
+kt_mpp_library(
+    name = "system",
+    common_srcs = ["common/SystemInfo.kt"],
+    native_deps = select({
+        "@platforms//os:windows": [":paths_windows"],
+        "//conditions:default": [":paths_posix"],
+    }),
+    native_srcs = ["native/SystemInfo.kt"],
+    platforms = ["native"],
+)
+
+[
+    kt_native_binary(
+        name = "app_" + target,
+        srcs = ["app/Main.kt"],
+        entry_point = "example.app.main",
+        platform = "//kotlin_mpp/platforms:" + target,
+        deps = [
+            ":system",
+            "@kotlinx_io_bytestring",
+        ],
+    )
+    for target in [
+        "linux_arm32_hfp",
+        "linux_arm64",
+        "linux_x64",
+        "mingw_x64",
+    ]
+]
+
+[
+    kt_native_test(
+        name = "system_test_" + target,
+        size = "small",
+        srcs = ["test/SystemInfoTest.kt"],
+        platform = "//kotlin_mpp/platforms:" + target,
+        deps = [":system"],
+    )
+    for target in [
+        "linux_arm64",
+        "linux_x64",
+    ]
+]

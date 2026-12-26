@@ -1,0 +1,13 @@
+load(":toolchain.bzl", "kt_native_toolchains")
+
+exports_files(
+    [
+        "dep.BUILD.bazel",
+        "dist.BUILD.bazel",
+        "konanc.sh",
+        "test_launcher.sh.tpl",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+kt_native_toolchains(name = "toolchain")

@@ -8,3 +8,12 @@ KtMppInfo = provider(
         "transitive_js_klibs": "depset of klibs needed to compile or link against this library.",
     },
 )
+
+KtNativeInfo = provider(
+    doc = "A Kotlin/Native library for one target.",
+    fields = {
+        "klib": "The library's klib.",
+        "target": "The compiler's name of the target, or None for an imported klib.",
+        "transitive_klibs": "depset of this klib and the klibs of all its dependencies.",
+    },
+)

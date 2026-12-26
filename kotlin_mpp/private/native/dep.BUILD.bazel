@@ -1,0 +1,23 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files(glob(
+    ["qemu-*/qemu-*"],
+    allow_empty = True,
+))
+
+filegroup(
+    name = "files",
+    srcs = glob(["*/**"]),
+)
+
+filegroup(
+    name = "sysroot",
+    srcs = glob(
+        [
+            "*/*/sysroot/lib/**",
+            "*/*/sysroot/lib64/**",
+            "*/*/sysroot/usr/lib/*.so*",
+        ],
+        allow_empty = True,
+    ),
+)

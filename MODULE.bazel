@@ -11,4 +11,34 @@ bazel_dep(name = "rules_java", version = "9.9.0")
 bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.2", dev_dependency = True)
 
 kotlin_mpp = use_extension("//kotlin_mpp:extensions.bzl", "kotlin_mpp")
-use_repo(kotlin_mpp, "kotlin_mpp_compiler")
+use_repo(
+    kotlin_mpp,
+    "kotlin_mpp_compiler",
+    "kotlin_native_dist",
+    "kotlin_native_gcc_linux_arm32_hfp",
+    "kotlin_native_gcc_linux_arm64",
+    "kotlin_native_gcc_linux_x64",
+    "kotlin_native_libffi",
+    "kotlin_native_lldb",
+    "kotlin_native_llvm",
+    "kotlin_native_mingw_x64",
+    "kotlin_native_qemu_arm32",
+    "kotlin_native_qemu_arm64",
+)
+
+register_toolchains("//kotlin_mpp/toolchains:all")
+
+# For the examples only.
+example_klibs = use_extension("//kotlin_mpp:extensions.bzl", "kotlin_mpp", dev_dependency = True)
+example_klibs.native_klib(
+    name = "kotlinx_io_bytestring",
+    artifact = "org.jetbrains.kotlinx:kotlinx-io-bytestring:0.9.3",
+    sha256 = {
+        "linux_arm32_hfp": "96834f3171076fe4b488e329ab57f85d9487522f0ae1a0c6e010e8acdafbc251",
+        "linux_arm64": "ab97efd155bd4ef9c394f6d150f304c78313a877b11583344c78594c959b931b",
+        "linux_x64": "c7b187351665fb2bf6aa955e3ddb0e8dbea6f63ceebc2fac552056354f013900",
+        "macos_arm64": "e39d7a4e69df00dcf1a50a37b2a70fcbf8a0518691e1d05c0fc5bb44db53ae73",
+        "mingw_x64": "5be378d80b1979bf1d011c9f4bcd3aff6384ed21680f7c1a04d4dd9f0cb726e2",
+    },
+)
+use_repo(example_klibs, "kotlinx_io_bytestring")

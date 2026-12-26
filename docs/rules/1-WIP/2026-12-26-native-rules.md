@@ -10,9 +10,9 @@
 
 - [wf 1] ✅ 2026-12-26 `/plan-red` Plan — PRD, changeset, initial discovery · this file
 - [wf 2] ➖ `/plan-red` Red — acceptance and failing lower-tier tests, committed · the code existed before the stack was planned; its tests come with it
-- [wf 3] ⬜ `/green` Green — implement until every test passes ·
-  - [ ] Native rules, toolchains, platforms and `native_klib`
-  - [ ] `//examples/native` builds and its tests pass
+- [wf 3] ✅ 2026-12-26 `/green` Green — implement until every test passes · 3/3 tests, build and lint green — commit 2
+  - [x] Native rules, toolchains, platforms and `native_klib`
+  - [x] `//examples/native` builds and its tests pass
 - [wf 4] ⬜ `/pr-wrap` Wrap — validate, clean up, verification, docs ·
   - [ ] Verification executed — result recorded
   - [ ] `README.md` and `.agents/profile/layout.md` describe the rules

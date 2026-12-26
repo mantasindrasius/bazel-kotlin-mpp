@@ -1,0 +1,20 @@
+load("//kotlin_mpp/private/native:targets.bzl", "KONAN_TARGETS")
+
+toolchain_type(
+    name = "native_toolchain_type",
+    visibility = ["//visibility:public"],
+)
+
+[
+    toolchain(
+        name = "native_linux_x64_to_" + target,
+        exec_compatible_with = [
+            "@platforms//cpu:x86_64",
+            "@platforms//os:linux",
+        ],
+        target_compatible_with = info.constraints,
+        toolchain = "//kotlin_mpp/private/native:toolchain_" + target,
+        toolchain_type = ":native_toolchain_type",
+    )
+    for target, info in KONAN_TARGETS.items()
+]
