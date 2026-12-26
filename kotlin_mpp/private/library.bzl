@@ -1,44 +1,27 @@
 """The kt_mpp_library rule."""
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
-load(":providers.bzl", "KtMppInfo")
+load("//kotlin_mpp/private/native:compile.bzl", "KONANC_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native")
+load(":common.bzl", "add_sources", "module_name", "new_args")
+load(":providers.bzl", "KtMppInfo", "KtNativeInfo")
 
-_PLATFORMS = ["jvm", "js"]
-
-def _module_name(label):
-    return "_".join([p for p in [label.package.replace("/", "_"), label.name] if p])
-
-def _new_args(ctx):
-    args = ctx.actions.args()
-    args.set_param_file_format("multiline")
-    args.use_param_file("@%s")
-    return args
-
-def _add_sources(args, platform, common_srcs, platform_srcs):
-    """Adds sources, modelling the platform fragment as a refinement of common."""
-    if common_srcs:
-        args.add("-Xmulti-platform")
-        args.add("-Xfragments=common," + platform)
-        args.add("-Xfragment-refines=%s:common" % platform)
-        args.add_all(common_srcs, format_each = "-Xfragment-sources=common:%s")
-        args.add_all(platform_srcs, format_each = "-Xfragment-sources=%s:%%s" % platform)
-    args.add_all(common_srcs)
-    args.add_all(platform_srcs)
+_PLATFORMS = ["jvm", "js", "native"]
+_DEFAULT_PLATFORMS = ["jvm", "js"]
 
 def _compile_jvm(ctx):
     deps = [d[JavaInfo] for d in ctx.attr.deps + ctx.attr.jvm_deps + [ctx.attr._stdlib_jvm]]
     classpath = depset(transitive = [d.transitive_compile_time_jars for d in deps])
     jar = ctx.actions.declare_file(ctx.label.name + ".jar")
 
-    args = _new_args(ctx)
+    args = new_args(ctx)
     args.add("-no-stdlib")
     args.add("-no-reflect")
     args.add("-jvm-target", ctx.attr.jvm_target)
-    args.add("-module-name", _module_name(ctx.label))
+    args.add("-module-name", module_name(ctx))
     args.add_joined("-classpath", classpath, join_with = ctx.configuration.host_path_separator)
     args.add("-d", jar)
     args.add_all(ctx.attr.kotlinc_opts)
-    _add_sources(args, "jvm", ctx.files.common_srcs, ctx.files.jvm_srcs)
+    add_sources(args, "jvm", ctx.files.common_srcs, ctx.files.jvm_srcs)
 
     ctx.actions.run(
         executable = ctx.executable._kotlinc_jvm,
@@ -58,14 +41,14 @@ def _compile_jvm(ctx):
 def _compile_js(ctx, dep_klibs):
     klib = ctx.actions.declare_file(ctx.label.name + ".js.klib")
 
-    args = _new_args(ctx)
+    args = new_args(ctx)
     args.add("-Xir-produce-klib-file")
     args.add("-ir-output-dir", klib.dirname)
     args.add("-ir-output-name", klib.basename[:-len(".klib")])
-    args.add("-Xir-module-name=" + _module_name(ctx.label))
+    args.add("-Xir-module-name=" + module_name(ctx))
     args.add_joined("-libraries", dep_klibs, join_with = ctx.configuration.host_path_separator)
     args.add_all(ctx.attr.kotlinc_opts)
-    _add_sources(args, "js", ctx.files.common_srcs, ctx.files.js_srcs)
+    add_sources(args, "js", ctx.files.common_srcs, ctx.files.js_srcs)
 
     ctx.actions.run(
         executable = ctx.executable._kotlinc_js,
@@ -87,7 +70,7 @@ def _kt_mpp_library_impl(ctx):
         for d in ctx.attr.deps:
             if p not in d[KtMppInfo].platforms:
                 fail("%s targets %s but its dependency %s does not" % (ctx.label, p, d.label))
-    for p, srcs in {"js": ctx.files.js_srcs, "jvm": ctx.files.jvm_srcs}.items():
+    for p, srcs in {"js": ctx.files.js_srcs, "jvm": ctx.files.jvm_srcs, "native": ctx.files.native_srcs}.items():
         if srcs and p not in platforms:
             fail("%s_srcs is set but platforms does not include %r" % (p, p))
         if p in platforms and not srcs and not ctx.files.common_srcs:
@@ -110,6 +93,15 @@ def _kt_mpp_library_impl(ctx):
         js_klib = _compile_js(ctx, dep_klibs)
         js_klibs = depset([js_klib], transitive = [dep_klibs])
         groups["js"] = depset([js_klib])
+    if "native" in platforms:
+        native_info = compile_native(
+            ctx,
+            srcs = ctx.files.native_srcs,
+            deps = [d[KtNativeInfo] for d in ctx.attr.deps + ctx.attr.native_deps],
+            common_srcs = ctx.files.common_srcs,
+        )
+        providers.append(native_info)
+        groups["native"] = depset([native_info.klib])
 
     return providers + [
         DefaultInfo(files = depset(transitive = groups.values())),
@@ -123,8 +115,10 @@ kt_mpp_library = rule(
 
 `expect` declarations in `common_srcs` are matched with `actual` declarations in `<platform>_srcs`.
 Targets including `jvm` provide JavaInfo, so java_* and rules_kotlin targets can depend on them.
-Build a single platform with `--output_groups=jvm` or `--output_groups=js`.""",
-    attrs = {
+Targets including `native` are compiled for the build's target platform and provide KtNativeInfo, so kt_native_*
+targets can depend on them.
+Build a single platform with `--output_groups=jvm`, `--output_groups=js` or `--output_groups=native`.""",
+    attrs = KONANC_ATTR | {
         "common_srcs": attr.label_list(allow_files = [".kt"]),
         "deps": attr.label_list(providers = [KtMppInfo], doc = "Multiplatform dependencies."),
         "js_srcs": attr.label_list(allow_files = [".kt"]),
@@ -132,11 +126,18 @@ Build a single platform with `--output_groups=jvm` or `--output_groups=js`.""",
         "jvm_srcs": attr.label_list(allow_files = [".kt"]),
         "jvm_target": attr.string(default = "17"),
         "kotlinc_opts": attr.string_list(doc = "Extra flags for every platform's compiler."),
-        "platforms": attr.string_list(default = _PLATFORMS),
+        "module_name": attr.string(doc = "The module name. Derived from the label by default."),
+        "native_deps": attr.label_list(
+            doc = "Native-only dependencies. Use `select()` for dependencies that differ by OS.",
+            providers = [KtNativeInfo],
+        ),
+        "native_srcs": attr.label_list(allow_files = [".kt"]),
+        "platforms": attr.string_list(default = _DEFAULT_PLATFORMS, doc = "Any of `jvm`, `js` and `native`."),
         "_kotlinc_js": attr.label(default = ":kotlinc_js", executable = True, cfg = "exec"),
         "_kotlinc_jvm": attr.label(default = ":kotlinc_jvm", executable = True, cfg = "exec"),
         "_stdlib_js": attr.label(default = "@kotlin_mpp_compiler//:stdlib_js"),
         "_stdlib_jvm": attr.label(default = "@kotlin_mpp_compiler//:stdlib_jvm", providers = [JavaInfo]),
     },
     fragments = ["java"],
+    toolchains = [config_common.toolchain_type(NATIVE_TOOLCHAIN_TYPE, mandatory = False)],
 )

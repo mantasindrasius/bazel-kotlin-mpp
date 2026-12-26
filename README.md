@@ -2,13 +2,13 @@
 
 Bazel rules for Kotlin Multiplatform, using Kotlin 2.5.0 and Bazel 9.4.0.
 
-> **Status:** initial scaffold. The example builds for JVM and JS; only JVM has a test.
+> **Status:** early. The examples build for JVM, JS and Native; JVM and Native have tests, JS has none.
 
 | Platform | Compile | Link / run |
 | --- | --- | --- |
 | JVM | `kt_mpp_library` | any `java_binary` / `java_test` |
 | JS | `kt_mpp_library` | `kt_mpp_js_binary` |
-| Native | not implemented | not implemented |
+| Native | `kt_mpp_library`, `kt_native_library`, `kt_native_import` | `kt_native_binary`, `kt_native_test` |
 
 `rules_kotlin` 2.5.0 has no multiplatform, JS or Native rules, so this repo calls the Kotlin
 compiler directly. JVM outputs provide `JavaInfo`, so `java_*` targets can depend on them.
@@ -26,14 +26,78 @@ kt_mpp_library(
 )
 ```
 
-- `platforms` defaults to `["jvm", "js"]`. A library's `deps` must cover all of its platforms.
-- `--output_groups=jvm` or `--output_groups=js` builds a single platform.
+- `platforms` defaults to `["jvm", "js"]`; add `"native"` for Kotlin/Native. A library's `deps` must cover all of its platforms.
+- `--output_groups=jvm`, `js` or `native` builds a single platform.
 
 See [`examples/greeting`](examples/greeting) for a complete example.
 
+## Native and cross-compilation
+
+The `kt_native_*` rules follow the `kt_jvm_*` rules of `rules_kotlin`: `srcs`, `deps`, `associates` (access to
+`internal` declarations), `data`, `module_name`, `kotlinc_opts`. They build for Bazel's target platform. Choose it for
+a whole build with `--platforms`, or for one binary or test and everything below it with `platform`:
+
+```starlark
+kt_native_binary(
+    name = "app_windows",
+    srcs = ["Main.kt"],
+    platform = "@rules_kotlin_mpp//kotlin_mpp/platforms:mingw_x64",
+    deps = [":system"],
+)
+```
+
+The build machine must be Linux x64:
+
+| Platform | Libraries | Programs | Tests |
+| --- | --- | --- | --- |
+| `linux_x64` | yes | yes | yes |
+| `linux_arm64` | yes | yes | yes, under QEMU |
+| `linux_arm32_hfp` (deprecated by Kotlin) | yes | yes | no |
+| `mingw_x64` (Windows) | yes | yes | no |
+| `macos_arm64` | yes | no, needs a Mac | no |
+
+### Dependencies that differ by OS
+
+Use `select()` on the OS, or on `@rules_kotlin_mpp//kotlin_mpp/platforms:is_<platform>` for one exact platform:
+
+```starlark
+kt_mpp_library(
+    name = "system",
+    common_srcs = ["common/SystemInfo.kt"],
+    native_deps = [":shared"] + select({
+        "@platforms//os:windows": [":paths_windows"],
+        "//conditions:default": [":paths_posix"],
+    }),
+    native_srcs = ["native/SystemInfo.kt"],
+    platforms = ["native"],
+)
+```
+
+`srcs` and `native_srcs` accept `select()` too. For a published library, list the platforms you need in `MODULE.bazel`.
+`deps = ["@kotlinx_io_bytestring"]` then uses the klib of the platform being built, and building for a platform that is
+not listed is an error:
+
+```starlark
+kotlin_mpp = use_extension("@rules_kotlin_mpp//kotlin_mpp:extensions.bzl", "kotlin_mpp")
+kotlin_mpp.native_klib(
+    name = "kotlinx_io_bytestring",
+    artifact = "org.jetbrains.kotlinx:kotlinx-io-bytestring:0.9.3",
+    sha256 = {
+        "linux_x64": "c7b187351665fb2bf6aa955e3ddb0e8dbea6f63ceebc2fac552056354f013900",
+        "mingw_x64": "5be378d80b1979bf1d011c9f4bcd3aff6384ed21680f7c1a04d4dd9f0cb726e2",
+    },
+)
+use_repo(kotlin_mpp, "kotlinx_io_bytestring")
+```
+
+A library's own dependencies are not resolved: declare each with `native_klib` and list it in `deps`.
+
+See [`examples/native`](examples/native) for a complete example. C interop is not implemented.
+
 ## Build and test
 
-The first build downloads the Kotlin compiler (91 MB) and the Java toolchain.
+The first build downloads the Kotlin compiler (91 MB) and the Java toolchain. Native targets also download Kotlin/Native
+(222 MB), LLVM (190 MB) and the system libraries of each target platform. Compile and link actions use no network.
 
 ```sh
 bazel build //...

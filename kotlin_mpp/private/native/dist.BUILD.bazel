@@ -1,0 +1,32 @@
+load("@rules_kotlin_mpp//kotlin_mpp/private/native:targets.bzl", "KONAN_TARGETS")
+
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "compiler",
+    srcs = glob([
+        "klib/common/**",
+        "konan/**",
+        "tools/**",
+    ]),
+)
+
+[
+    filegroup(
+        name = "platform_" + target,
+        srcs = glob(["klib/platform/%s/**" % target]),
+    )
+    for target in KONAN_TARGETS
+]
+
+# Precompiled standard libraries, which make linking faster. Only some targets have them.
+[
+    filegroup(
+        name = "cache_" + target,
+        srcs = glob(
+            ["klib/cache/%s-*/**" % target],
+            allow_empty = True,
+        ),
+    )
+    for target in KONAN_TARGETS
+]

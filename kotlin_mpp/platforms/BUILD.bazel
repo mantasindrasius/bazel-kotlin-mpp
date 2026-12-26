@@ -1,0 +1,21 @@
+load("//kotlin_mpp/private/native:targets.bzl", "KONAN_TARGETS")
+
+package(default_visibility = ["//visibility:public"])
+
+# For `--platforms` and for the `platform` attribute of kt_native_binary and kt_native_test.
+[
+    platform(
+        name = target,
+        constraint_values = info.constraints,
+    )
+    for target, info in KONAN_TARGETS.items()
+]
+
+# For `select()`, when the OS alone (`@platforms//os:linux`) is not enough.
+[
+    config_setting(
+        name = "is_" + target,
+        constraint_values = info.constraints,
+    )
+    for target, info in KONAN_TARGETS.items()
+]

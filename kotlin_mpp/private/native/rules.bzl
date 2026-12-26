@@ -1,0 +1,163 @@
+"""The kt_native_* rules."""
+
+load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo")
+load(":compile.bzl", "KONANC_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native", "link_native", "native_toolchain")
+
+_COMMON_ATTRS = KONANC_ATTR | {
+    "associates": attr.label_list(
+        doc = "Dependencies whose `internal` declarations are visible, e.g. the library a test covers.",
+        providers = [KtNativeInfo],
+    ),
+    "data": attr.label_list(allow_files = True, doc = "Files needed at run time."),
+    "deps": attr.label_list(
+        doc = "Libraries to compile and link against. Use `select()` for dependencies that differ by OS.",
+        providers = [KtNativeInfo],
+    ),
+    "kotlinc_opts": attr.string_list(doc = "Extra flags for compiling the sources."),
+    "module_name": attr.string(doc = "The module name. Derived from the label by default."),
+    "srcs": attr.label_list(allow_files = [".kt"]),
+}
+
+_RUNNABLE_ATTRS = _COMMON_ATTRS | {
+    "env": attr.string_dict(doc = "Environment variables for `bazel run` and `bazel test`."),
+    "platform": attr.label(
+        doc = "The platform to build for, e.g. `@rules_kotlin_mpp//kotlin_mpp/platforms:mingw_x64`. " +
+              "The default is the one of the build (`--platforms`). It applies to all dependencies too.",
+    ),
+}
+
+def _platform_transition_impl(settings, attr):
+    platforms = settings["//command_line_option:platforms"]
+    return {"//command_line_option:platforms": [attr.platform] if attr.platform else platforms}
+
+_platform_transition = transition(
+    implementation = _platform_transition_impl,
+    inputs = ["//command_line_option:platforms"],
+    outputs = ["//command_line_option:platforms"],
+)
+
+def _infos(targets):
+    return [t[KtNativeInfo] for t in targets]
+
+def _runfiles(ctx, files = [], transitive_files = None):
+    return ctx.runfiles(files = files + ctx.files.data, transitive_files = transitive_files).merge_all([
+        t[DefaultInfo].default_runfiles
+        for t in ctx.attr.deps + ctx.attr.associates + ctx.attr.data
+    ])
+
+def _kt_native_library_impl(ctx):
+    if not ctx.files.srcs and not ctx.files.common_srcs:
+        fail("%s has no sources" % ctx.label)
+    info = compile_native(
+        ctx,
+        srcs = ctx.files.srcs,
+        deps = _infos(ctx.attr.deps),
+        common_srcs = ctx.files.common_srcs,
+        associates = _infos(ctx.attr.associates),
+    )
+    return [info, DefaultInfo(files = depset([info.klib]), runfiles = _runfiles(ctx))]
+
+kt_native_library = rule(
+    implementation = _kt_native_library_impl,
+    doc = "Compiles Kotlin sources to a klib for the target platform.",
+    attrs = _COMMON_ATTRS | {
+        "common_srcs": attr.label_list(
+            allow_files = [".kt"],
+            doc = "Sources with `expect` declarations, which `srcs` implements.",
+        ),
+    },
+    provides = [KtNativeInfo],
+    toolchains = [NATIVE_TOOLCHAIN_TYPE],
+)
+
+def _kt_native_binary_impl(ctx):
+    if ctx.files.srcs:
+        info = compile_native(ctx, ctx.files.srcs, _infos(ctx.attr.deps), associates = _infos(ctx.attr.associates))
+    elif len(ctx.attr.deps) == 1:
+        info = ctx.attr.deps[0][KtNativeInfo]
+    else:
+        fail("%s: without srcs, deps must be the one library that holds main()" % ctx.label)
+    entry = ["-entry", ctx.attr.entry_point] if ctx.attr.entry_point else []
+    program = link_native(ctx, info, ctx.label.name, entry + ctx.attr.linkopts)
+    return [
+        DefaultInfo(executable = program, files = depset([program]), runfiles = _runfiles(ctx, [program])),
+        RunEnvironmentInfo(environment = ctx.attr.env),
+    ]
+
+kt_native_binary = rule(
+    implementation = _kt_native_binary_impl,
+    doc = "Links a program for the target platform, or for `platform`.",
+    attrs = _RUNNABLE_ATTRS | {
+        "entry_point": attr.string(doc = "The qualified name of the main function. `main` of the root package by default."),
+        "linkopts": attr.string_list(doc = "Extra compiler flags for linking."),
+    },
+    cfg = _platform_transition,
+    executable = True,
+    toolchains = [NATIVE_TOOLCHAIN_TYPE],
+)
+
+def _kt_native_test_impl(ctx):
+    toolchain = native_toolchain(ctx)
+    info = compile_native(ctx, ctx.files.srcs, _infos(ctx.attr.deps), associates = _infos(ctx.attr.associates))
+    program = link_native(ctx, info, ctx.label.name, ["-generate-test-runner"])
+
+    command = 'exec "%s"' % program.short_path
+    files = [program]
+    if toolchain.emulator:
+        files.append(toolchain.emulator)
+        gcc_root = toolchain.sysroot_files.to_list()[0].short_path.split("/" + toolchain.sysroot_path)[0]
+        sysroot = "%s/%s" % (gcc_root, toolchain.sysroot_path)
+        words = [toolchain.emulator.short_path, "-L", sysroot]
+        command = "exec " + " ".join(['"%s"' % w for w in words + [program.short_path]])
+    elif not toolchain.can_run:
+        command = 'echo "Cannot run a %s test on this host." >&2 && exit 1 #' % toolchain.target
+
+    launcher = ctx.actions.declare_file(ctx.label.name)
+    ctx.actions.expand_template(
+        template = ctx.file._launcher,
+        output = launcher,
+        substitutions = {"%{command}": command},
+        is_executable = True,
+    )
+    return [
+        DefaultInfo(executable = launcher, runfiles = _runfiles(ctx, files, toolchain.sysroot_files)),
+        RunEnvironmentInfo(environment = ctx.attr.env),
+    ]
+
+kt_native_test = rule(
+    implementation = _kt_native_test_impl,
+    doc = "Runs the `kotlin.test` tests in `srcs` on the target platform, under an emulator when there is one.",
+    attrs = _RUNNABLE_ATTRS | {
+        "_launcher": attr.label(
+            allow_single_file = True,
+            default = "//kotlin_mpp/private/native:test_launcher.sh.tpl",
+        ),
+    },
+    cfg = _platform_transition,
+    # Run the test where the toolchain runs, which has the emulator, and not on a machine of the target platform.
+    exec_groups = {"test": exec_group(toolchains = [NATIVE_TOOLCHAIN_TYPE])},
+    test = True,
+    toolchains = [NATIVE_TOOLCHAIN_TYPE],
+)
+
+def _kt_native_import_impl(ctx):
+    klib = ctx.file.klib
+    transitive = depset([klib], transitive = [d.transitive_klibs for d in _infos(ctx.attr.deps)])
+    return [
+        DefaultInfo(files = depset([klib])),
+        KtNativeInfo(klib = klib, target = None, transitive_klibs = transitive),
+    ]
+
+kt_native_import = rule(
+    implementation = _kt_native_import_impl,
+    doc = "Makes a prebuilt klib available as a dependency.",
+    attrs = {
+        "deps": attr.label_list(providers = [KtNativeInfo]),
+        "klib": attr.label(
+            allow_single_file = [".klib"],
+            doc = "The klib. A klib is built for one target, so use `select()` to support several.",
+            mandatory = True,
+        ),
+    },
+    provides = [KtNativeInfo],
+)
