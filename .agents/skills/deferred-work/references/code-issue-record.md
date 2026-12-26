@@ -4,7 +4,7 @@ One analyzer finding against one symbol or file, written by
 [`analyze-code-issues`](../../analyze-code-issues/SKILL.md). One file per verified finding, in the
 docs of the package whose code it is about.
 
-`<package>` is the package **directory**: a finding against `@wix/example-server` is written to
+`<package>` is the package **directory**: a finding against `@acme/example-server` is written to
 `example/example-server/docs/code-issues/`. Snippets below use `PKG` for that directory.
 
 ## Layout and filename
@@ -24,7 +24,7 @@ example/example-inspector/docs/code-issues/
 
 `docs/code-issues/` inside the package's own directory — **with** its group prefix, exactly as the
 paths above: `example/example-server/docs/code-issues/`, never `example-server/docs/`. The
-npm scope (`@wix/`) never appears. Filename `<category>-<file-slug>[-<symbol>].md`. Categories mirror what the analyzers report: `crap`,
+npm scope (`@acme/`) never appears. Filename `<category>-<file-slug>[-<symbol>].md`. Categories mirror what the analyzers report: `crap`,
 `missing-tests`, `dead-code`, `test-only`, `oversized-file`, `type-escapes`, `hot-file`,
 `duplicate-tests`, and the one judged category, `non-fluent-tests` — a test suite below 7 on the
 fluent rubric (below 8 and `**Priority:** 1` when the file is ≥ 1000 lines — migrated before any
@@ -166,7 +166,7 @@ ls "$PKG/docs/code-issues/"                              # one package's finding
 ls */*/docs/code-issues/ 2>/dev/null
 grep -rl 'Restructure:\*\* required' */*/docs/code-issues/ 2>/dev/null | \
   xargs ls                                                 # a restructure job
-grep -rl 'pdf-edit-service' */*/docs/code-issues/        # findings against a file you will edit
+grep -rl 'doc-edit-service' */*/docs/code-issues/        # findings against a file you will edit
 grep -rl 'applyOperations' */*/docs/code-issues/         # by symbol, wherever it now lives
 ```
 

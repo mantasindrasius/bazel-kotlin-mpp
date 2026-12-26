@@ -1,8 +1,8 @@
 # Advanced patterns: internal job coordinator
 
-## 5. Internal Job Coordinator Pattern (Internal Greyhound Topics)
+## 5. Internal Job Coordinator Pattern (Internal Kafka Topics)
 
-**Critical Rule**: When the same service produces and consumes from a Greyhound topic (internal async processing), use a coordinator pattern.
+**Critical Rule**: When the same service produces and consumes from a Kafka topic (internal async processing), use a coordinator pattern.
 
 **Port Definition:**
 
@@ -28,17 +28,17 @@ interface JobStatus {
 }
 ```
 
-**Production Adapter (Greyhound-Based):**
+**Production Adapter (Kafka-Based):**
 
 ```typescript
-import { GreyhoundPublisher, GreyhoundConsumer } from '@wix/ambassador-greyhound-service/rpc';
+import { KafkaPublisher, KafkaConsumer } from '@acme/kafka';
 
-export class GreyhoundJobCoordinator implements IJobCoordinator {
+export class KafkaJobCoordinator implements IJobCoordinator {
   private jobStatuses = new Map<string, JobStatus>();
 
   constructor(
-    private publisher: GreyhoundPublisher,
-    private consumer: GreyhoundConsumer,
+    private publisher: KafkaPublisher,
+    private consumer: KafkaConsumer,
     private topicName: string,
   ) {
     this.setupConsumer();
@@ -191,7 +191,7 @@ export class IconGenerationService implements IIconGenerationService {
     private iconGenerator: IIconGenerator,
   ) {
     // In production, wire up consumer to call this method
-    if (coordinator instanceof GreyhoundJobCoordinator) {
+    if (coordinator instanceof KafkaJobCoordinator) {
       coordinator.setJobProcessor((job) => this.processGenerationJob(job));
     }
   }

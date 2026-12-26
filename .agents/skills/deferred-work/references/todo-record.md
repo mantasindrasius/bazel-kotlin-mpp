@@ -8,7 +8,7 @@ scope at all (impossible not merely expensive · every route around it wrong · 
 what remains still ships coherently). This page is the format.
 
 Snippets below use `PKG` for the package **directory** — `example/example-server`, not
-`@wix/example-server`.
+`@acme/example-server`.
 
 ## Which package owns the file
 
@@ -44,7 +44,7 @@ _What is left_ — is a different thing, and it is required.
 
 **Category:** Deferred scope | Future enhancement | Known failing test | Blocked externally | Overridden answer | Missed migration step
 **Source:** `docs/<area>/1-WIP/YYYY-MM-DD-<changeset>.md` (PR #NNNN, stack `#<slug>` node K/N)
-**Packages:** @wix/package-a, @wix/package-b
+**Packages:** @acme/package-a, @acme/package-b
 **Consent:** <the developer's own words agreeing to defer, and when> — or `n/a — future enhancement`
 **Status:** Open
 
@@ -148,7 +148,7 @@ grep -rl 'Category:\*\* Missed migration step' */*/docs/todo/  # migration steps
 grep -rl -iE '(subasset|analyzer|pageNumber)' */*/docs/todo/  # anything touching a module
 
 # items OWNED elsewhere that name your package — the scan a per-package listing misses
-grep -rl -F '@wix/example-server' */*/docs/todo/
+grep -rl -F '@acme/example-server' */*/docs/todo/
 ```
 
 ## This record is read, not only written

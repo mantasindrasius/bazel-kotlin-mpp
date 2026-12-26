@@ -16,28 +16,28 @@ Steps marked **user** are interactive or need the user's credentials.
 ## 2. Choose or create a workspace
 
 **Compatible** means `coder-remote.sh setup <ws>` finishes with `SETUP=done`. In practice that is an
-**`ec2-monorepo`** workspace: Ubuntu, node and corepack, `gh`, passwordless sudo, and git over
+**`development`** workspace: Ubuntu, node and corepack, `gh`, passwordless sudo, and git over
 SSH through `coder gitssh`. Other templates (`ec2`, `k8s`, …) are untested. `setup` says exactly
-what such a workspace lacks, and the answer is then a new `ec2-monorepo` workspace, not a
+what such a workspace lacks, and the answer is then a new `development` workspace, not a
 workaround.
 
 **agent** — `coder-remote.sh list`, then:
 
-- **One `ec2-monorepo` workspace** → use it, whatever its status (`setup` and `ensure` start it).
+- **One `development` workspace** → use it, whatever its status (`setup` and `ensure` start it).
 - **Several** → ask which. Starting one costs money.
 - **None, or only other templates** → tell the user, and offer the two ways below.
 
 **Create one** — user, a few minutes:
 
-- **Web UI**: the Coder dashboard → _Templates_ → **ec2-monorepo** → _Create workspace_. The form
+- **Web UI**: the Coder dashboard → _Templates_ → **development** → _Create workspace_. The form
   shows each parameter.
 - **CLI in their own terminal** (the prompts are interactive, so not through the agent):
-  `coder create <name> --template ec2-monorepo`.
-- **Copy a known-good one**: `coder create <name> --template ec2-monorepo --copy-parameters-from <their existing workspace> --yes`.
+  `coder create <name> --template development`.
+- **Copy a known-good one**: `coder create <name> --template development --copy-parameters-from <their existing workspace> --yes`.
   This one is non-interactive, so the agent may run it **after the user explicitly agrees** to the
   cost.
 
-Parameter guidance (`ec2-monorepo`):
+Parameter guidance (`development`):
 
 | Parameter                                                        | Choose                                                                                                                    |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -59,7 +59,7 @@ It is idempotent, so re-run it after each user step below. In order, it:
 
 1. starts the workspace if it is stopped;
 2. installs missing `tmux`, `jq`, `flock`, `git`, `curl` with `sudo apt-get` (passwordless sudo
-   is available on `ec2-monorepo`);
+   is available on `development`);
 3. checks git-over-SSH to GitHub through `coder gitssh`;
 4. clones this repo (the local checkout's `origin` URL) into `~/Code/<repo>` and creates
    `~/Code/<repo>/.worktrees/`;
@@ -80,7 +80,7 @@ Then `coder-remote.sh ensure <ws>` must print `READY=yes`, and so must
 | **18** GitHub rejects the workspace's key                                 | _"Run `coder publickey` locally and add the key at https://github.com/settings/ssh/new. If your GitHub org enforces SSO, also authorize the key for it (**Configure SSO → Authorize** next to the key). Tell me when it's done."_ (Local edit — Coder: `.agents/profile/local-edits.md`.) |
 | **10** Cursor not logged in                                               | _"Run `coder ssh <ws>`, then `agent login` (`NO_OPEN_BROWSER=1 agent login` prints a URL to open locally)."_                                                                      |
 | **11** `gh` not logged in                                                 | _"Run `coder ssh <ws>`, then `gh auth login` (GitHub.com, SSH, log in with a browser)."_                                                                                          |
-| **12** missing tools without sudo, or a template without node/corepack/gh | _"This workspace's template can't run the skill. Create an `ec2-monorepo` workspace (step 2)."_                                                                                   |
+| **12** missing tools without sudo, or a template without node/corepack/gh | _"This workspace's template can't run the skill. Create an `development` workspace (step 2)."_                                                                                   |
 
 After the user answers, the agent re-runs the command that stopped. Never log in for the user, never copy keys or
 tokens onto the workspace, and never add an SSH key to GitHub on the user's behalf.

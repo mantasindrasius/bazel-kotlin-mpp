@@ -87,10 +87,10 @@ Example baseline:
 
 ```
 Pre-existing test baseline (packages being migrated):
-- @wix/old-parser: 123 passing, 3 failing
-- @wix/new-parser: 89 passing, 0 failing ✅
+- @acme/old-parser: 123 passing, 3 failing
+- @acme/new-parser: 89 passing, 0 failing ✅
 
-Pre-existing failures in @wix/old-parser:
+Pre-existing failures in @acme/old-parser:
 1. "should handle malformed input gracefully"
    - Error: TypeError: Cannot read property 'length' of undefined
    - Location: test/parser.test.ts:67
@@ -163,7 +163,7 @@ are those rows' detail.
 
 ## Affected Packages
 
-- `@wix/package-name` - [what's changing technically]
+- `@acme/package-name` - [what's changing technically]
 
 ## Pre-existing Test Baseline
 

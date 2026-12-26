@@ -41,7 +41,7 @@ Contrast with `/merge`, which keeps a branch current with its **existing** base 
 1. **Make a backup branch** of the current branch before touching anything.
 2. **Fetch** the new base: `git fetch origin <new-base>`.
 3. **Change the PR base** on GitHub via the **REST API** (not `gh pr edit --base`, which can fail
-   with a _"Projects (classic) is being deprecated"_ GraphQL error in some Wix orgs):
+   with a _"Projects (classic) is being deprecated"_ GraphQL error in some GitHub organizations):
    ```bash
    repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
    n=$(gh pr view <current-branch> --json number --jq .number)

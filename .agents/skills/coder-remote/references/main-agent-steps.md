@@ -4,12 +4,12 @@
 
 Every developer has their own workspaces, or none yet, so never assume a workspace name.
 
-1. `$CR list`. Use the workspace the user named. Otherwise use their `ec2-monorepo` workspace
+1. `$CR list`. Use the workspace the user named. Otherwise use their `development` workspace
    (that template carries the monorepo toolchain), whatever its status. With more than one
    candidate, ask — starting a workspace costs money.
    **None, or only other templates** → follow
    [references/workspace-setup.md](workspace-setup.md): local prerequisites, how the user
-   creates an `ec2-monorepo` workspace and which parameters to pick, then `setup`. A brand-new
+   creates an `development` workspace and which parameters to pick, then `setup`. A brand-new
    workspace always goes through `$CR setup <ws>` before anything else.
 2. `$CR ensure <ws>`. It starts the workspace when it is stopped, which takes about two minutes.
    - **Exit 17, not provisioned** (no repo checkout, missing tools) → `$CR setup <ws>`, which clones

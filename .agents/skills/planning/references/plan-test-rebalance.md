@@ -43,8 +43,8 @@ them one at a time, in one changeset if they are related.
 
 > **Vitest tiers only — and name what is excluded.** This workflow counts Vitest `unit` / `it` /
 > `e2e` suites (`*.test.ts`, `*.it.test.ts`, `*.e2e.test.ts`). Many packages also run component,
-> Sled, Playwright, Cypress, Python, or Connect suites — for example `example/example-web` uses
-> Playwright for `test:e2e` and has component/Sled tiers. Inventory those separately in the shape
+> Playwright, Cypress, Python, or Connect suites — for example `example/example-web` uses
+> Playwright for `test:e2e` and has component tiers. Inventory those separately in the shape
 > table (cases + wall clock on their own row) or state explicitly that they are out of scope for
 > this rebalance. **Never treat a Vitest-only count as the package total.**
 
@@ -75,7 +75,7 @@ stop the command with a clear error — piping a failed run to `wc -l` reports z
 bogus shape table.
 
 `list` imports the test files, so it needs the package's **workspace dependencies built**. A
-`Failed to resolve entry for package "@wix/…"` here is a missing `dist/`, not a config problem: run
+`Failed to resolve entry for package "@acme/…"` here is a missing `dist/`, not a config problem: run
 the profile's build command (`.agents/profile/commands.md` § _Build a package_) and re-list. Do not switch to grepping for `it(` because of it —
 that undercounts every
 `.each` table in the suite.
@@ -180,7 +180,7 @@ Rules:
 
 A demoted behaviour with no in-memory home is a **seam** problem: production code is reaching past a
 port. List each one as its own item — the port to extract, the adapter to introduce, the coordinator
-to replace real Greyhound with
+to replace real Kafka with
 ([hexagon-testable-architecture](../../hexagon-testable-architecture/SKILL.md)).
 
 These are **prerequisites** of the replacement tests that depend on them, so they carry an item id

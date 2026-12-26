@@ -49,11 +49,11 @@ Look for fallbacks that bypass production behavior:
 - `process.env.NODE_ENV === 'test'` in production code
 - `if (isDevelopment)` blocks with different behavior
 - A default that silently picks an environment, endpoint, region or mode when its setting is
-  missing — fail at startup instead (Codebot rates this P1)
+  missing — fail at startup instead (the review bot rates this P1)
 
 ### Failure Reported as Success
 
-Codebot rates these P0, so they block like mock code:
+The review bot rates these P0, so they block like mock code:
 
 - A `catch`/`except` that logs and returns a success value, an empty result or `None`
 - A refusal or error mapped to an OK status, a `200`, or a tool result without its error flag

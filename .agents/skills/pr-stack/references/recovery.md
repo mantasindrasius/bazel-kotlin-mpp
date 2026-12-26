@@ -12,7 +12,7 @@ changeset, so the stack itself contributes no shared file to conflict on.
 ## Approval dismissal after resolution commits
 
 If branch protection dismisses stale approvals, the conflict-resolution commit drops a prior
-approval. Re-trigger it **after** that commit — at Wix, re-post `#skipreview` (`gh pr comment <N>
+approval. Re-trigger it **after** that commit — where the review bot supports it, re-post `#skipreview` (`gh pr comment <N>
 --body '#skipreview'`) and poll `gh pr view <N> --json reviewDecision,mergeStateStatus` until `CLEAN`.
 
 ## Recovery — a PR closed because its base branch was deleted

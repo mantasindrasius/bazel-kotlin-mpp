@@ -9,9 +9,9 @@ Bazel rules for Kotlin Multiplatform (`rules_kotlin_mpp`). `README.md` says what
 - Profile: `.agents/profile/{commands,layout,tooling}.md` holds this repository's own facts. Skills read
   their commands and paths from it.
 
-The skills and commands are copied unmodified from `mantasindrasius/tinker-studio` at commit `740b710c`.
-`fluent-tests-kotlin` is this repository's own.
-`.agents/profile/local-edits.md` is that repository's record of its edits to the upstream packs.
+The skills and commands were imported from `mantasindrasius/tinker-studio`, with names of one organization's tools
+replaced by neutral ones. `fluent-tests-kotlin` is this repository's own. `.agents/profile/local-edits.md` lists the
+edits.
 
 Some skill steps name things that exist only in tinker-studio. Here, skip these steps and say so in the report:
 

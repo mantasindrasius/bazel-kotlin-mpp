@@ -175,7 +175,7 @@ Concrete, self-contained tasks that `/wrap-context-docs` must execute before the
   `  - [ ] Full coverage and missing-tests analysis (7.6a) — new <surface>`. `/pr-wrap` never adds
   it itself; the developer may add it to the Wrap row by hand at any time before the wrap runs
 - `/story-red` always adds Roadmap sync TODOs from the MDX content
-- `/stash-red` and a Stash-planned stack node always add the Stash publish (or manual-advice) TODOs `## Stash Tracker` lists
+- `/plan-red` and a plan-page stack node always add the plan-page publish (or manual-advice) TODOs `## Plan Page Tracker` lists
 - A changeset with a `## Deferred Answers` section (`references/changeset-prerequisites.md` §13.5) always carries
   `Deferred answers carried into the history entries`, which is `/wrap-context-docs` step 7c
 - A `Type: Refactor` changeset always carries them: a behaviour-preserving change wraps to a changelog entry plus only those dev-doc statements the move made false, and that list is derived at plan time — see the `code-restructuring` skill
@@ -296,15 +296,15 @@ A single changeset can span multiple packages:
 ```markdown
 ## Affected Packages
 
-- **@wix/example-parser**: [README.md](../../example/pdf-native-parser/README.md)
-  - [architecture.md](./pdf-native-parser/architecture.md) - Parser updates
-  - [api-reference.md](./pdf-native-parser/api-reference.md) - New parse methods
+- **@acme/example-parser**: [README.md](../../example/doc-parser/README.md)
+  - [architecture.md](./doc-parser/architecture.md) - Parser updates
+  - [api-reference.md](./doc-parser/api-reference.md) - New parse methods
 
-- **@wix/example-server**: [README.md](../../example/example-server/README.md)
+- **@acme/example-server**: [README.md](../../example/example-server/README.md)
   - [integration.md](./example-server/integration.md) - Parser integration
   - [api-reference.md](./example-server/api-reference.md) - Updated endpoints
 
-- **@wix/example**: [README.md](../../example/example/README.md)
+- **@acme/example**: [README.md](../../example/example/README.md)
   - [api-reference.md](./example/api-reference.md) - Client API updates
 ```
 

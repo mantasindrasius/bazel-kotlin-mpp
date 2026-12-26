@@ -26,9 +26,9 @@ export const createConsumer = (service: IIconsService): ConsumerHandler<Event> =
 
 ```typescript
 // BAD
-import { ambassadorClient } from '@wix/server-common';
+import { apiClient } from '@acme/server-common';
 export const MyComponent = () => {
-  const save = () => ambassadorClient.save(data); // ❌ Untestable
+  const save = () => apiClient.save(data); // ❌ Untestable
 };
 
 // GOOD
@@ -40,31 +40,31 @@ export const MyComponent = ({ apiAdapter }: MyComponentProps) => {
 };
 ```
 
-### ❌ Don't: Use Real Greyhound for Internal Topics
+### ❌ Don't: Use Real Kafka for Internal Topics
 
 ```typescript
-// BAD: Using real Greyhound for internal async processing
+// BAD: Using real Kafka for internal async processing
 export class JobService {
   constructor(
-    private greyhoundPublisher: GreyhoundPublisher,
-    private greyhoundConsumer: GreyhoundConsumer,
+    private kafkaPublisher: KafkaPublisher,
+    private kafkaConsumer: KafkaConsumer,
   ) {}
 
   async scheduleJob(job: Job): Promise<void> {
-    // ❌ Publishing to internal topic couples to Greyhound
-    await this.greyhoundPublisher.publish({
+    // ❌ Publishing to internal topic couples to Kafka
+    await this.kafkaPublisher.publish({
       topic: 'internal-jobs',
       message: JSON.stringify(job),
     });
   }
 }
 
-// Test requires real Greyhound infrastructure
+// Test requires real Kafka infrastructure
 describe('JobService', () => {
   it('schedules job', async () => {
-    // ❌ Slow, requires Greyhound setup
-    const greyhound = await setupGreyhound();
-    const service = new JobService(greyhound.publisher, greyhound.consumer);
+    // ❌ Slow, requires Kafka setup
+    const kafka = await setupKafka();
+    const service = new JobService(kafka.publisher, kafka.consumer);
     // ...
   });
 });

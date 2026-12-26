@@ -63,7 +63,7 @@ the work:
 4. **What remains still ships something coherent.** A half-wired feature is broken, not deferred —
    finish it or halt.
 
-Legitimate: an unpublished `@wix/ambassador-*` type, an unregistered permission scope, another team's
+Legitimate: an unpublished `@acme/*-api` type, an unregistered permission scope, another team's
 endpoint, a proto not yet republished, a predecessor stack PR still stubbed, a decision the developer
 postponed, or work that could only proceed by breaking a repo boundary (a fallback, a
 test-environment branch, implementing a symbol another node owns).

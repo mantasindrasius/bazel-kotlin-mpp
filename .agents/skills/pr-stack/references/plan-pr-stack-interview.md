@@ -4,16 +4,16 @@ Part of the `/plan-pr-stack` procedure. A step named here but held elsewhere: `r
 
 ### Step 1: Interview — MANDATORY
 
-**A Stash page as the input.** When the invocation names a Wix Stash page
-(`https://bo.wix.com/stash/<slug>/`) — a roadmap, a spec, a plan someone published — load the
+**A plan page as the input.** When the invocation names a plan page
+(its URL) — a roadmap, a spec, a plan someone published — load the
 the profile's plan-source skill (`.agents/profile/tooling.md` § _Plan sources_) and read it
 first: its items are the starting draft of
 the slices, its order and stated dependencies the starting draft of the edges, and its open review
 comments are requirements. **Its progress markers are claims** — check every item against the code
 and GitHub (Rule 1) before the interview, and open the interview with the _Claims vs code_ table: an
 item the page calls done but the code lacks is a slice or a prerequisite, an item the code already
-has is not a slice. With an item after the URL (`/plan-pr-stack <stash-url> <item>`, typically
-from `/stash-red`'s size check) the stack covers that one item and the rest of the page is context.
+has is not a slice. With an item after the URL (`/plan-pr-stack <plan-url> <item>`, typically
+from `/plan-red`'s size check) the stack covers that one item and the rest of the page is context.
 Settle the page's mode (editable / manual, Rule 2) here too, and say in the
 decomposition question what the plan will publish to the page and when. The page never replaces a
 question below.

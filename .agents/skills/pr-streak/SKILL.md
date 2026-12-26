@@ -20,9 +20,8 @@ description: >-
 
 # pr-streak — one effort, several units
 
-> **Local skill — PR streaks.** Not part of a `qape-skills` pack: `qape-skills update` never touches
-> this directory or the `/plan-pr-streak`, `/yolo-pr-streak` and `/merge-pr-streak` commands. The
-> vendored skills that point here are listed in `.agents/profile/local-edits.md`.
+> **Local skill — PR streaks.** It comes with the `/plan-pr-streak`, `/yolo-pr-streak` and `/merge-pr-streak`
+> commands. The other skills that point here are listed in `.agents/profile/local-edits.md`.
 
 A **streak** is one body of work, split into several PRs that are planned together, implemented
 together and landed together — but that are **not all one stack**. Some of its PRs depend on each

@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "note": "Skills vendored from repositories other than the qape-skills packs (those are in qape-skills.lock.json). Each file records where it came from upstream, the upstream hash, and the hash as committed here; the difference is the local edits listed in .agents/profile/local-edits.md.",
+  "note": "Skill files vendored from other repositories. Each file records where it came from upstream, the upstream hash, and the hash as committed here; the difference is the local edits listed in .agents/profile/local-edits.md.",
   "sources": {
     "tddy-coder": {
       "repository": "git@github.com:uppin/tddy-coder.git",

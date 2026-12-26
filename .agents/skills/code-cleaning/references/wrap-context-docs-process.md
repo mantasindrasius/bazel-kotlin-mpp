@@ -164,7 +164,7 @@ say which docs you checked. See the `code-restructuring` skill.
 changeset, the PRD and the discovery companion all disappear, and anything that pointed at
 them becomes a dead link. Nothing should — no stable document links into `1-WIP/`
 (`.agents/profile/layout.md` § _Docs areas_) — but a reference written before that rule, or by mistake, surfaces here. the repository's docs-link checker flags a dead
-link is not a lint warning: it **fails the Falcon build** for a package the PR never
+link is not a lint warning: it **fails the CI build** for a package the PR never
 touched, and the failure surfaces ~30 minutes after the push instead of here.
 
 Run this after deleting the sources and before reporting the wrap done:
@@ -198,4 +198,4 @@ counts as a modification and will block the PR — record that information in th
 changelog entry instead, and leave the in-flight umbrella untouched.
 
 Both commands are cheap and local. Running them is the difference between fixing a dead
-link in the working tree and discovering it from a red Falcon build.
+link in the working tree and discovering it from a red CI build.

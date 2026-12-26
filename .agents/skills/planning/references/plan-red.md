@@ -176,7 +176,7 @@ command in **Result**; the summary's **⛔ Needs you** block carries:
 ```
 ⛔ BUILD FAILURE — no tests written.
 
-Package: @wix/<package-name>
+Package: @acme/<package-name>
 Command: the profile's build command (`.agents/profile/commands.md` § *Build a package*)
 Error: <paste error summary>
 

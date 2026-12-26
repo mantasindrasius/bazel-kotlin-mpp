@@ -5,13 +5,13 @@ again on the current `$SHA`; an approval still standing after the last push is t
 case below.
 
 **Wait on the head SHA, not a pending count.** Pin `SHA=$(git rev-parse HEAD)`, check it equals
-`origin/$BRANCH`, and wait until **Falcon** and **codebot-review** both exist on `$SHA` and are
+`origin/$BRANCH`, and wait until **CI** and **the review bot** both exist on `$SHA` and are
 terminal (`gh api "repos/$repo/commits/$SHA/check-runs"`; short polls with
-`scripts/poll-falcon-pr-check.sh`, backgrounded if the harness would time out, keeping the turn
-open on it). codebot posts late, so once both are terminal, sweep the threads once more (`/fix-pr`
+`scripts/poll-pr-check.sh`, backgrounded if the harness would time out, keeping the turn
+open on it). The review bot posts late, so once both are terminal, sweep the threads once more (`/fix-pr`
 Step 2). Anything new sends the run back to `/fix-pr`, then Approve again.
 
-`#skipreview` lifts _review required_ at Wix, so it is posted **only** when every line holds. Any
+`#skipreview` lifts _review required_ where the review bot supports it, so it is posted **only** when every line holds. Any
 line failing halts ⛔ with the reason. Never post it "to unblock" and leave the rest for
 later.
 
@@ -49,7 +49,7 @@ BASE_SHA=$(git rev-parse "origin/$base")
 missing=$(comm -23 <(names "$BASE_SHA") <(names "$SHA"))   # each one: wait for it, or name why it cannot run here
 ```
 
-A check still missing after Falcon and codebot-review are terminal plus two more poll intervals
+A check still missing after CI and review-bot are terminal plus two more poll intervals
 halts ⛔ with its name. Never post past a check you merely assume will not come.
 
 | Must hold                                                                                                                                                                                                                                                                                | Means                                                                                                                                                                                                                                                              |
@@ -161,7 +161,7 @@ after it.
    `state == MERGED`; ✅ with the merge commit. A refusal or a check flipping while queued re-runs
    `/fix-pr`, Approve and step 3. Afterwards read the successors' restack state **read-only**
    and report any repair they need.
-5. **Reconcile the Stash page** when the PR description carries a `Stash:` TODO — the
+5. **Reconcile the plan page** when the PR description carries a `Plan page:` TODO — the
    profile's plan-source skill (`.agents/profile/tooling.md` § _Plan sources_) carries the
    reconcile procedure. A failed or manual reconcile is
    reported, never a reason to halt: the PR is already merged.

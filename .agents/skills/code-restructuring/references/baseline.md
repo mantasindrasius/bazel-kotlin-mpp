@@ -47,7 +47,7 @@ execute what moves (V2). Do not run coverage again as a separate step.
   never testing the feature. Halt ⛔ and name the test either way. See the
   [`deferred-work` skill](../../deferred-work/SKILL.md).
 - **In a fresh worktree, build first.** Unbuilt workspace dependencies surface as a wall of
-  `TS2307: Cannot find module '@wix/…'` that reads exactly like a restructure that broke every
+  `TS2307: Cannot find module '@acme/…'` that reads exactly like a restructure that broke every
   import. A package-level build (the profile's build command (`.agents/profile/commands.md` § _Build a package_)) resolves them. If you see TS2307
   after a restructure, check whether the same
   errors exist at baseline before believing you caused them.

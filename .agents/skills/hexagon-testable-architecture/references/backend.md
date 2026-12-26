@@ -12,13 +12,13 @@
 1. **gRPC Service Methods** (primary ports)
 2. **Express Request Handlers** (primary ports)
 
-**Outside the Hexagon**: External Greyhound consumers (consuming from other services)
+**Outside the Hexagon**: External Kafka consumers (consuming from other services)
 
-**Inside the Hexagon**: Internal Greyhound topics (same service produces/consumes) via coordinator pattern
+**Inside the Hexagon**: Internal Kafka topics (same service produces/consumes) via coordinator pattern
 
 **Inside the Hexagon, in process**: domain events between the service's deep packages. One package
 fires a fact through its event port, and the composition root attaches another package's listener.
-Nothing crosses the process, so no Greyhound is involved. A listener that is a Greyhound producer
+Nothing crosses the process, so no Kafka is involved. A listener that is a Kafka producer
 adapter is best-effort only. A fact another service must receive is written atomically with the
 state change (an outbox row in the same transaction) and published from that record by a relay.
 The other service's consumer stays outside its own hexagon, as below
@@ -42,7 +42,7 @@ export class PdfAssetsService implements IPdfAssetsService {
     private repository: IPdfRepository, // Secondary port
     private storageAdapter: IStorageAdapter, // Secondary port
     private logger: ILogger, // Secondary port
-    private eventPublisher: IEventPublisher, // Secondary port (Greyhound producer)
+    private eventPublisher: IEventPublisher, // Secondary port (Kafka producer)
   ) {}
 
   // Primary port method (gRPC endpoint)
@@ -103,16 +103,16 @@ Backend adapters implement external dependencies:
 
 1. **Service Clients**: gRPC clients to other services
 2. **HTTP Clients**: `fetch` for external APIs (stubbable via import replacement)
-3. **Greyhound Producers**: Publishing events to external topics
-4. **Repositories**: Ambassador DataStore, databases
+3. **Kafka Producers**: Publishing events to external topics
+4. **Repositories**: document stores, databases
 5. **Storage**: Media Platform, file systems
 
 **Example:**
 
 ```typescript
-// Greyhound producer adapter
-export class GreyhoundEventPublisher implements IEventPublisher {
-  constructor(private publisher: GreyhoundPublisher) {}
+// Kafka producer adapter
+export class KafkaEventPublisher implements IEventPublisher {
+  constructor(private publisher: KafkaPublisher) {}
   async publish(event: DomainEvent): Promise<void> {
     await this.publisher.publish({ topic: 'events', message: JSON.stringify(event) });
   }
@@ -127,9 +127,9 @@ export class IconGenerationGrpcClient implements IIconGenerationClient {
 }
 ```
 
-### External Greyhound Consumers (Outside Hexagon)
+### External Kafka Consumers (Outside Hexagon)
 
-**Critical Rule**: External Greyhound consumers (consuming events from other services) are **outside the hexagon**. They should be one-liners that call a service method.
+**Critical Rule**: External Kafka consumers (consuming events from other services) are **outside the hexagon**. They should be one-liners that call a service method.
 
 ```typescript
 // Consumer (outside hexagon)
@@ -154,11 +154,11 @@ export class IconsService implements IIconsService {
 }
 ```
 
-### Internal Greyhound Topics (Inside Hexagon)
+### Internal Kafka Topics (Inside Hexagon)
 
-**Critical Rule**: When the same service both produces and consumes from a Greyhound topic (internal async processing), use a **coordinator pattern** instead of real Greyhound.
+**Critical Rule**: When the same service both produces and consumes from a Kafka topic (internal async processing), use a **coordinator pattern** instead of real Kafka.
 
-**Why**: Internal async processing is an implementation detail, not a hexagon boundary. Using real Greyhound makes tests slow and complex.
+**Why**: Internal async processing is an implementation detail, not a hexagon boundary. Using real Kafka makes tests slow and complex.
 
 **Coordinator Interface:**
 
@@ -168,9 +168,9 @@ interface IJobCoordinator {
   scheduleJob(job: Job): Promise<void>;
 }
 
-// Production: Greyhound-based (async)
-export class GreyhoundJobCoordinator implements IJobCoordinator {
-  constructor(private publisher: GreyhoundPublisher) {}
+// Production: Kafka-based (async)
+export class KafkaJobCoordinator implements IJobCoordinator {
+  constructor(private publisher: KafkaPublisher) {}
 
   async scheduleJob(job: Job): Promise<void> {
     await this.publisher.publish({

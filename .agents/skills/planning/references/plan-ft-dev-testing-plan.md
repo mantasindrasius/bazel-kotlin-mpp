@@ -56,7 +56,7 @@ Outcomes to verify:
 
 Test approach:
   - Trigger export via API
-  - Poll with wix-eventually (30s timeout)
+  - Poll with eventually (30s timeout)
   - Verify archive contents and data
 ```
 
@@ -129,7 +129,7 @@ need as part of the testing plan, including when the suite they join is not flue
 **Scope**:
 
 - API call to initiate export
-- Async processing with wix-eventually
+- Async processing with eventually
 - Archive creation and storage
 - File contents verification
 
@@ -229,7 +229,7 @@ After planning testing strategy at the appropriate level, list specific tests to
 ```markdown
 ## Acceptance Tests
 
-### @wix/export-service
+### @acme/export-service
 
 - **E2E**: Complete export workflow from trigger to verified archive contents (export-workflow.e2e.test.ts)
 - **E2E**: Export failure scenario with proper error handling (export-error-handling.e2e.test.ts)
@@ -241,7 +241,7 @@ After planning testing strategy at the appropriate level, list specific tests to
 ```markdown
 ## Acceptance Tests
 
-### @wix/user-service
+### @acme/user-service
 
 - **Integration**: Batch update DAO method with transaction verification (user-dao-batch-update.it.test.ts)
 - **Integration**: Batch update error handling and rollback (user-dao-error-handling.it.test.ts)
@@ -253,7 +253,7 @@ After planning testing strategy at the appropriate level, list specific tests to
 ```markdown
 ## Acceptance Tests
 
-### @wix/export-service
+### @acme/export-service
 
 - **Unit**: Data transformation with typical input (transform-data.test.ts)
 - **Unit**: Data transformation edge cases (transform-data-edge-cases.test.ts)
@@ -279,7 +279,7 @@ Before finalizing, validate:
 - [ ] Are we verifying actual outcomes (data, state, effects) or just return values?
 - [ ] Are assertions deterministic or using loose ranges?
 - [ ] Are we testing at the right level without over-mocking or under-testing?
-- [ ] Do we handle async operations properly (wix-eventually if needed)?
+- [ ] Do we handle async operations properly (eventually if needed)?
 - [ ] Does the test give confidence the change works correctly?
 
 **If answer to any question is unsatisfactory, refine the Testing Plan.**

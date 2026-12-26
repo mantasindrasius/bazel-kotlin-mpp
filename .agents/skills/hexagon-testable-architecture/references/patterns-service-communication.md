@@ -20,7 +20,7 @@ interface GenerateIconRequest {
 **Production Adapter (gRPC Client):**
 
 ```typescript
-import { IconsService } from '@wix/example-icons-api';
+import { IconsService } from '@acme/example-icons-api';
 
 export class GrpcIconGenerationService implements IIconGenerationService {
   constructor(private client: IconsService) {}

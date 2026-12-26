@@ -114,9 +114,9 @@ This file is scratch state in a gitignored directory — never commit it, never 
 
 ## Merge order
 
-| K   | PR    | Branch      | Pre-rebase SHA | Falcon / codebot                      | Blocking comments | Wave 2     |
+| K   | PR    | Branch      | Pre-rebase SHA | CI / review bot                      | Blocking comments | Wave 2     |
 | --- | ----- | ----------- | -------------- | ------------------------------------- | ----------------- | ---------- |
-| 1   | #2203 | `pr-1-slug` | `abc1234`      | Falcon fail (ledgered) · codebot done | 1 open            | ⏳ pending |
+| 1   | #2203 | `pr-1-slug` | `abc1234`      | CI fail (ledgered) · review bot done | 1 open            | ⏳ pending |
 | 2   | #2204 | `pr-2-slug` | `def5678`      | both pass                             | none              | ⏳ pending |
 
 Status: ⏳ pending · 🔧 fixing · ✅ pushed · ⛔ blocked
@@ -151,7 +151,7 @@ Dispositions: `rescope PR #N (Wave 2)` · `add tail PR <branch>` · `leave as TO
 
 ## Progress log
 
-- HH:MM Wave 0: waited Falcon+codebot on #2203 (`abc1234`) — Falcon red (Wix Standards), codebot done
+- HH:MM Wave 0: waited CI and the review bot on #2203 (`abc1234`) — CI red (standards check), the review bot done
 - HH:MM swept N threads across M PRs — A actionable, B already fixed, C not a defect, D declined
 - HH:MM Wave 2: fixed #1 in #2203 (`<sha>`), 🚀 + replied on thread
 ```

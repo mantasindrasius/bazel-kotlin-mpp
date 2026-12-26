@@ -118,7 +118,7 @@ The appropriate test level depends on the changeset scope:
 
 - **Test Level**: E2E
 - **Why**: Complete user-facing feature with API, async processing, and storage
-- **Approach**: Trigger export via API → Poll with wix-eventually → Verify archive contents
+- **Approach**: Trigger export via API → Poll with eventually → Verify archive contents
 
 **Example 2** (DAO Method - Batch Update):
 
@@ -159,7 +159,7 @@ The appropriate test level depends on the changeset scope:
 - Deterministic: Test produces same result every time
 - No false positives: Passes only when feature truly works
 - No false negatives: Fails only when feature truly broken
-- Timeout handling: Appropriate `wix-eventually` timeout for async operations
+- Timeout handling: Appropriate `eventually` timeout for async operations
 - Cleanup: Proper test data cleanup to prevent interference
 
 **Implementation Location**: `packages/{package-name}/tests/{test-name}.e2e.test.ts`
@@ -223,7 +223,7 @@ The appropriate test level depends on the changeset scope:
 - Same input produces same output every time
 - No flaky tests due to timing, randomness, or external factors
 - Controlled test data and environment
-- Proper async handling with `wix-eventually` for timing-dependent operations
+- Proper async handling with `eventually` for timing-dependent operations
 
 **✅ Complete Scope Verification:**
 
@@ -249,7 +249,7 @@ The appropriate test level depends on the changeset scope:
 
 ```typescript
 // Example pattern for async operation testing
-await wixEventually.expect(
+await eventually.expect(
   {
     timeout: 30000, // Appropriate timeout for the operation
     interval: 1000, // Polling interval
@@ -322,12 +322,12 @@ await wixEventually.expect(
 ```markdown
 ## Acceptance Tests
 
-### @wix/package-1
+### @acme/package-1
 - **E2E**: Full workflow test from X to Y with content verification (feature.e2e.test.ts)
 - **Integration**: Package-1 to Package-2 integration with data validation (integration.it.test.ts)
 - **Unit**: Core algorithm with deterministic assertions (core-logic.test.ts)
 
-### @wix/package-2
+### @acme/package-2
 - **E2E**: End-to-end user workflow covering all integration points (workflow.e2e.test.ts)
 - **Integration**: External API integration with response verification (api-client.it.test.ts)
 ````

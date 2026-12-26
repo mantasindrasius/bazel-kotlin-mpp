@@ -7,7 +7,7 @@ Full template and field semantics: the [`deferred-work` skill](../../deferred-wo
 ```markdown
 # <category>: <symbol or file>
 
-**Location:** `src/services/pdf-edit-service.ts:412` — `applyOperations`
+**Location:** `src/services/doc-edit-service.ts:412` — `applyOperations`
 **Category:** CRAP
 **Detected:** YYYY-MM-DD by `code-analysis issues --path example/example-server`
 **Metrics:** CRAP 2704 · complexity 52 · coverage 4% (unit+it+e2e merged) · 780 lines
@@ -15,7 +15,7 @@ Full template and field semantics: the [`deferred-work` skill](../../deferred-wo
 **Status:** Open
 <!-- optional, only when they apply -->
 
-**Moved:** was `src/pdf-edit-service.ts` — relocated by the fill-flow split (PR #2231)
+**Moved:** was `src/doc-edit-service.ts` — relocated by the fill-flow split (PR #2231)
 **Supersedes:** `missing-tests-apply-operations.md` — last production caller went away
 **Regressed:** 4f2c9e1 (2026-07-02, PR #2104 deleted the record)
 
@@ -71,7 +71,7 @@ this package before needs:
 ```
 Code issues — example/example-server (12 open before this run)
   🆕 new           2   crap-fill-orchestrator, type-escapes-subasset-mapper
-  📈 updated       3   crap-pdf-edit-service (1980 → 2704 over 3 runs), …
+  📈 updated       3   crap-doc-edit-service (1980 → 2704 over 3 runs), …
   ➖ unchanged     5   history row only
   ✅ deleted       1   missing-tests-page-index — covered by the new it suite (PR #2244); file removed
   ♻️ regressed     1   dead-code-legacy-loader — new file, cites the commit that deleted its record (2026-07-02)

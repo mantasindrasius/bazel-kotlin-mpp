@@ -233,14 +233,14 @@ For each affected package, document:
 **Per-package changes**:
 
 ```markdown
-#### @wix/package-1
+#### @acme/package-1
 
 - **Architecture**: Component X will be split into Y and Z
 - **API**: New function `processAdvanced()` added
 - **Implementation**: Algorithm improved from O(n²) to O(n log n)
-- **Integration**: Now depends on @wix/new-package
+- **Integration**: Now depends on @acme/new-package
 
-#### @wix/package-2
+#### @acme/package-2
 
 - **API**: Existing function `convert()` signature changes
 - **Integration**: Must handle new data format from package-1
@@ -297,8 +297,8 @@ Changeset created: docs/<area>/1-WIP/YYYY-MM-DD-changeset-name.md
 Initial discovery: docs/<area>/1-WIP/YYYY-MM-DD-changeset-name-initial-discovery.md
 
 Affected packages:
-- @wix/package-1
-- @wix/package-2
+- @acme/package-1
+- @acme/package-2
 
 Related feature docs:
 - docs/{product-area}/feature-name.md
@@ -372,7 +372,7 @@ Recommendation:
 **If State A documentation missing**:
 
 ```
-⚠️  Warning: No existing dev docs found for @wix/package-1
+⚠️  Warning: No existing dev docs found for @acme/package-1
 
 Recommendation:
 1. Check if package has README.md
@@ -388,7 +388,7 @@ Recommendation:
 
 Found: docs/<area>/1-WIP/2025-01-05-related-change.md
 Status: 🚧 In Progress
-Affects: @wix/package-1 (same package)
+Affects: @acme/package-1 (same package)
 
 Recommendation:
 1. Review existing changeset

@@ -65,7 +65,7 @@ validate, read in the context of everything that preceded it. Concretely:
 - A later human reply can retract, refine, contradict, or accept the opening comment. An opening
   "please extract this" followed by "actually, leave it, I misread" is a **not-a-defect**, not an
   agree-and-extract.
-- A human reply to a **bot** comment (codebot-review, this command's earlier evidence reply, a
+- A human reply to a **bot** comment (review-bot, this command's earlier evidence reply, a
   CI bot that is actually asking something) is live review. Do not ignore it because the parent
   was automated.
 - A human **reaction** on any comment in the thread is part of the discussion: 👍 on our evidence
@@ -85,7 +85,7 @@ validate, read in the context of everything that preceded it. Concretely:
   **only if** no later human reply or reaction exists on that thread; otherwise the rocket is
   historical and the new ask is in the queue.
 - Pure-automation noise (CI status bots, danger summaries) is not a review comment — ignore it.
-  A **Falcon failure comment** is workstream B input, not a review comment. **codebot-review
+  A **CI failure comment** is workstream B input, not a review comment. **review-bot
   comments are review comments** — include them and every human reply/reaction on them.
 
 The user naming a thread explicitly forces it into the queue even when quiet.
@@ -133,8 +133,8 @@ A disagreement reply states what was checked and how, so the reviewer can verify
 name the version, file:line or command that settles it, and say plainly what is not being changed.
 A claim contradicted by a passing test should say which test and what it asserts.
 
-On a **Codebot** thread, say the reason in the reply's first sentence (wrong, fixed elsewhere,
-out of scope, decided) — Codebot classifies replies and acts only on a clear one. Cite the recorded
+On a review bot thread, say the reason in the reply's first sentence (wrong, fixed elsewhere,
+out of scope, decided) — the review bot classifies replies and acts only on a clear one. Cite the recorded
 decision or owning stack node by path. When the reason is not specific to this PR and the root
 `REVIEW.md` does not cover it yet, propose the `REVIEW.md` entry in the report — do not edit it here.
 

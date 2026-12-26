@@ -72,7 +72,7 @@ whether the comment, or `merge-async`, follows.
 **`#automerge` as a PR comment is also an approval.** The bot approves the PR and turns on
 GitHub auto-merge, so the PR merges when its checks pass; no `#skipreview` comes first. Post it on
 a PR that is **not yet approved**. On a PR that is already APPROVED, the bot only adds the
-`auto pr` label and auto-merge never turns on (#4066, #3997).
+`auto pr` label and auto-merge never turns on.
 
 ## Not modifiers — migration tags
 

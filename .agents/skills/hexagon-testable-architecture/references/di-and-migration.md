@@ -9,7 +9,7 @@
 export function bootstrap() {
   // Create adapters
   const datastore = createDataStore();
-  const orderRepository = new AmbassadorOrderRepository(datastore);
+  const orderRepository = new DataStoreOrderRepository(datastore);
   const paymentService = new StripePaymentService(stripe);
   const emailService = new SendGridEmailService(sendgrid);
 
@@ -54,26 +54,26 @@ export class TestUseCaseFactory extends UseCaseFactory {
 }
 ```
 
-### Wix Bootstrap Pattern (Current Approach)
+### Server Bootstrap Pattern (Current Approach)
 
 ```typescript
 // src/index.ts
-import { bootstrap } from '@wix/serverless-bootstrap';
-import { apiGwClient } from '@wix/serverless-api-gw-client';
-import { ambassadorPlugin } from '@wix/ambassador-serverless-bootstrap/plugin';
-import { greyhound } from '@wix/ambassador-greyhound-serverless-bootstrap/plugin';
+import { bootstrap } from '@acme/server-bootstrap';
+import { apiGwClient } from '@acme/api-client';
+import { grpcPlugin } from '@acme/server-bootstrap/grpc';
+import { kafka } from '@acme/server-bootstrap/kafka';
 
 import { OrderService } from './services/order-service';
-import { AmbassadorOrderRepository } from './adapters/repositories/ambassador-order-repository';
+import { DataStoreOrderRepository } from './adapters/repositories/data-store-order-repository';
 
 bootstrap({})
   .use(apiGwClient)
-  .use(ambassadorPlugin)
-  .use(greyhound)
+  .use(grpcPlugin)
+  .use(kafka)
   .config(appConfig)
   .service((ctx) => {
     // Create adapters from context
-    const orderRepository = new AmbassadorOrderRepository(ctx.datastore);
+    const orderRepository = new DataStoreOrderRepository(ctx.datastore);
     const paymentService = new StripePaymentService(ctx.stripe);
     const emailService = new SendGridEmailService(ctx.sendgrid);
 

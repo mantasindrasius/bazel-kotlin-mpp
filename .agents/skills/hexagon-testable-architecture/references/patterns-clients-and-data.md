@@ -17,7 +17,7 @@ interface IIconGenerationClient {
 **Production Adapter (gRPC Client):**
 
 ```typescript
-import { IconsServiceClient } from '@wix/example-icons-api';
+import { IconsServiceClient } from '@acme/example-icons-api';
 
 export class IconGenerationGrpcClient implements IIconGenerationClient {
   constructor(private client: IconsServiceClient) {}
@@ -187,12 +187,12 @@ interface IOrderRepository {
 }
 ```
 
-**Production Adapter (Ambassador DataStore):**
+**Production Adapter (document store):**
 
 ```typescript
-import { DataStore } from '@wix/ambassador-datastore-server/rpc';
+import { DataStore } from '@acme/data-store';
 
-export class AmbassadorOrderRepository implements IOrderRepository {
+export class DataStoreOrderRepository implements IOrderRepository {
   constructor(private datastore: DataStore) {}
 
   async save(order: Order): Promise<void> {
@@ -297,7 +297,7 @@ export class InMemoryOrderRepository implements IOrderRepository {
 }
 ```
 
-### 4. Greyhound Event Publisher Pattern
+### 4. Kafka Event Publisher Pattern
 
 **Port Definition:**
 
@@ -315,14 +315,14 @@ interface DomainEvent {
 }
 ```
 
-**Production Adapter (Greyhound):**
+**Production Adapter (Kafka):**
 
 ```typescript
-import { GreyhoundPublisher } from '@wix/ambassador-greyhound-service/rpc';
+import { KafkaPublisher } from '@acme/kafka';
 
-export class GreyhoundEventPublisher implements IEventPublisher {
+export class KafkaEventPublisher implements IEventPublisher {
   constructor(
-    private publisher: GreyhoundPublisher,
+    private publisher: KafkaPublisher,
     private topicName: string,
   ) {}
 

@@ -222,7 +222,7 @@ push, or use `/abandon-worktree`. Never delete the branch — that closes the de
 Recreating later is cheap: `gh stack checkout <PR#>` plus a fresh install.
 
 Landing a finished stack is stack tooling, not a `## Workflow` row: **`/fix-pr-stack`** prepares it
-(waits for Falcon/codebot on the current SHA, sweeps comments, rebases, local-gated fixes) and
+(waits for CI and the review bot on the current SHA, sweeps comments, rebases, local-gated fixes) and
 **`/merge-pr-stack`** lands it (CI-gated `merge-async`, GitHub restacks) — see the `pr-stack` skill. `/merge` and `/repoint` remain the fallback for an unregistered stack.
 
 ## Out-of-Scope Ideas

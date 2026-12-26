@@ -184,7 +184,7 @@ gate), `/fix-pr-stack` (rebase, comments, local-gated fixes), `/merge-pr-stack` 
 stack bottom-up), `/merge`, `/repoint`, `/pr-wrap`,
 `/wrap-context-docs`
 **Skill**: `pr-stack` (`.agents/skills/pr-stack/SKILL.md`)
-**Skills**: the profile's plan-source skill (`.agents/profile/tooling.md` § _Plan sources_) — a Stash page as the input (Step 1, 4b, Step 5 item 6) — plus `pr-stack`, `deferred-work` (`.agents/skills/deferred-work/SKILL.md`) — the TODO and
+**Skills**: the profile's plan-source skill (`.agents/profile/tooling.md` § _Plan sources_) — a plan page as the input (Step 1, 4b, Step 5 item 6) — plus `pr-stack`, `deferred-work` (`.agents/skills/deferred-work/SKILL.md`) — the TODO and
 code-issue records Step 2b reads, `code-restructuring` — a restructure node's `/green`
 **References**: `.agents/skills/pr-lifecycle/SKILL.md` (the `[wf]` rows, presets,
 halts and the summary), `.agents/skills/planning/references/planning-phase.md`,

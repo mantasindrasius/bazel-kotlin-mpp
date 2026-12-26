@@ -16,7 +16,7 @@ gh pr checks <N>        # TSV: name<TAB>pass|fail|pending — exits non-zero whi
   activity — use the existing script with a short budget per wait, never one blocking 30-minute
   call:
   ```bash
-  POLL_ATTEMPTS=4 POLL_SLEEP=45 scripts/poll-falcon-pr-check.sh <N>   # exit 2 = still pending, re-check queue
+  POLL_ATTEMPTS=4 POLL_SLEEP=45 scripts/poll-pr-check.sh <N>   # exit 2 = still pending, re-check queue
   ```
 
 **Diagnosing a failed check.** For a CI check, follow the profile's CI-tracing skill
@@ -26,8 +26,8 @@ patterns before interpreting anything. Classify each failure:
 | Class                                                                                                                  | Action                                                                                                                                                            |
 | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Change-caused** (this PR broke it)                                                                                   | Fix queue — treat like an agreed review comment                                                                                                                   |
-| **Wix Standards / CI Police**                                                                                          | Fix queue; use the wix-standards server via `@mcp-s/cli` (`wix-standards__get_results` / `wix-standards__describe_rule`) to see the exact rule                    |
-| **Flaky / infra / known timeout** (e.g. `test:sled`, rustup ETXTBSY — check `docs/<area>/kb/` and the skill's catalog) | Report with evidence. When it blocks a green run, **halt ⛔** naming the check and the retrigger — never retrigger, cancel, or start a flakiness build unprompted |
+| **Standards check**                                                                                          | Fix queue; read the check's report to see the exact rule                    |
+| **Flaky / infra / known timeout** (e.g. `test:e2e`, rustup ETXTBSY — check `docs/<area>/kb/` and the skill's catalog) | Report with evidence. When it blocks a green run, **halt ⛔** naming the check and the retrigger — never retrigger, cancel, or start a flakiness build unprompted |
 
 Reproduce a change-caused failure locally before fixing — run **the failing test itself**, or
 `type-check` in the affected package, never the package's or the repo's whole suite
@@ -50,10 +50,10 @@ BRANCH=$(git branch --show-current)
 SHA=$(git rev-parse HEAD)
 [ "$SHA" = "$(git rev-parse "origin/$BRANCH")" ] || { echo "local HEAD not pushed" >&2; exit 1; }
 gh api "repos/$repo/commits/$SHA/check-runs" \
-  --jq '.check_runs[] | select(.name | test("Falcon|codebot";"i")) | {name,status,conclusion}'
+  --jq '.check_runs[] | select(.name | test("<CI check>|<review bot check>";"i")) | {name,status,conclusion}'
 ```
 
-Poll that until **Falcon** and **codebot-review** both exist on `$SHA` and have left
+Poll that until **CI** and **the review bot** both exist on `$SHA` and have left
 `queued`/`in_progress`, with Step 3's short budgets between units of work. When the fix queue is
 empty and only waiting remains, run the poll in the background if the harness would time out a
 foreground call, **and keep this command's turn open on it**. A running poll is not a reason to end
@@ -62,7 +62,7 @@ the turn. Silence never means "probably fine".
 **6b. Every push restarts 6a.** A fix pushed in the loop gets a new `$SHA`. Re-pin it and wait
 again. A result from the previous SHA says nothing about this one.
 
-**6c. Final sweep once CI is terminal.** codebot-review posts its inline comments when it
+**6c. Final sweep once CI is terminal.** review-bot posts its inline comments when it
 completes, which can be after the last fix round's triage. Once both checks are terminal on `$SHA`,
 run Step 2 (collect every thread) **once more**. Anything new goes back into the loop. It is
 done when a sweep finds nothing new on a terminal, green `$SHA`.

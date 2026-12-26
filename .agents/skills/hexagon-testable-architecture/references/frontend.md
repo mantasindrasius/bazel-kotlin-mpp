@@ -20,7 +20,7 @@ Frontend ports are **interfaces** to external systems:
 
 Implementations of ports:
 
-- **API Services**: Ambassador client, gRPC-web clients
+- **API Services**: gRPC client, gRPC-web clients
 - **Storage**: localStorage, IndexedDB wrappers
 - **Authentication**: Auth providers
 - **Analytics**: Tracking services
@@ -80,9 +80,9 @@ it('saves data when save button clicked', () => {
 
 ```typescript
 // ❌ BAD: Direct import
-import { ambassadorClient } from '@wix/server-common';
+import { apiClient } from '@acme/server-common';
 export const MyComponent = () => {
-  const save = () => ambassadorClient.save(data); // Untestable
+  const save = () => apiClient.save(data); // Untestable
 };
 
 // ✅ GOOD: Inject via props

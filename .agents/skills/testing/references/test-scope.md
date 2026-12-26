@@ -3,7 +3,7 @@
 A local test run executes **the PR's tests**, never more by default. Package-wide and repo-wide
 runs are exceptions, and the full run of an exceptional change belongs to CI, not to the agent.
 
-Falcon runs every package's every tier on every push. A local full run repeats that work, blocks
+CI runs every package's every tier on every push. A local full run repeats that work, blocks
 the session for minutes to an hour, and proves nothing CI will not prove anyway.
 
 ## The PR's tests
@@ -25,7 +25,7 @@ git ls-files -o --exclude-standard -- <pkg-dir>  # and what is not committed yet
 ```
 
 Run the selection through the package's own toolchain. Do the setup the tier script does first
-(for example `nx run @wix/<pkg>:gen:protos`) — copy it from the script, do not skip it.
+(for example `nx run @acme/<pkg>:gen:protos`) — copy it from the script, do not skip it.
 
 | Runner      | `<runner>` — run named test files                              | `<name filter>` — one test by name               | Tests related to changed files                                                                                        |
 | ----------- | -------------------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
@@ -80,5 +80,5 @@ to. A pre-existing failure outside that selection is CI's to report, not the bas
 
 ## A CI failure outside the selection
 
-When Falcon reports a failure in a test the selection did not include, reproduce **that test**
+When CI reports a failure in a test the selection did not include, reproduce **that test**
 locally (`/fix-pr` step 3), then add it to the selection for the rest of the PR.

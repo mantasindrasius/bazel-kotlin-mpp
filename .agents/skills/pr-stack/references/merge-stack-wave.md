@@ -18,7 +18,7 @@ loop here**. Report which PRs already landed, that this layer's own `## Workflow
 yet, and do not `#skipreview` it. **Check `changedFiles` against what that PR should own** — an
 inflated count means the restack did not happen (see 3f).
 
-Re-sweep **this PR only** — it is cheap, and reviewers (and codebot) comment while CI runs. Use the
+Re-sweep **this PR only** — it is cheap, and reviewers (and the review bot) comment while CI runs. Use the
 **whole-thread** rule from `/fix-pr` / `/fix-pr-stack` Wave 1 (human replies and reactions after a
 bot comment reopen the discussion). Any new thread goes through a verdict + reaction and into the
 ledger before this PR merges. A new row whose fix belongs to a **merged** predecessor is a shipped
@@ -35,7 +35,7 @@ that a push here re-enters this PR's CI wait:
 
 **3c. Clear the review gate.**
 
-At Wix, `#skipreview` lifts _review required_. It takes a few seconds to register. Post it bare —
+Where the review bot supports it, `#skipreview` lifts _review required_. It takes a few seconds to register. Post it bare —
 it is a control token, so it is exempt from the agent prefix every other comment carries
 (`.agents/skills/pr/references/agent-comments.md` § _Control tokens are exempt_).
 
@@ -88,20 +88,17 @@ fix needs a human decision.
 **A red check is work, not a stop.** Pull the failure, fix it on the branch, push, wait again:
 
 ```bash
-# Falcon
-mcp-s-cli call devex__get_failures_from_log '{"prNumber": <N>, "repoName": "<repo>"}'
+gh run view <run-id> --log-failed
 ```
 
 Fix it in the PR that broke — not by patching over it in a successor, and not by force-merging.
 Classify before fixing (the profile's CI-tracing skill and its known-patterns companion, `.agents/profile/tooling.md` § _CI build tracing_): change-caused and
-Wix Standards failures are fix queue; a known flake or infra failure is reported — ask before
+standards check failures are fix queue; a known flake or infra failure is reported — ask before
 retriggering. If the same check fails on a third consecutive push to one PR, stop and rediagnose
 with the user instead of pushing again.
 
-**Falcon's Wix Standards failures are real defects, not CI noise.** The build comment names the rule
-and the package; `describe_rule(<name>)` gives the contract. A `flynt-permissions-naming` break in
-this repo meant an invented permission action — the segment must be the RPC's own name in
-snake_case, and a name absent from the scopes registry answers **403 on every call** once deployed.
+**Standards-check failures are real defects, not CI noise.** The build comment names the rule
+and the package.
 The log itself often carries only `breaking regressed` with no detail, so read the convention off the
 package's existing declarations rather than hunting the log.
 
@@ -198,7 +195,7 @@ consider whether an assertion that restates its own computed input earns its pla
 `submit` is **stack-wide** and pushes _your local_ branches. Between merges, GitHub has restacked the
 remaining PRs but your local copies still hold the pre-restack history — so a `submit` (to add a
 layer, or to refresh a title) **force-pushes the stale versions over GitHub's restack**. The
-successor goes `DIRTY` and Falcon reports _"The base branch is more than 100 commits behind the
+successor goes `DIRTY` and CI reports _"The base branch is more than 100 commits behind the
 current branch"_, which reads like a rebase you forgot rather than one you undid.
 
 **Prefer adding the layer after the stack has landed.** Nothing about a new PR needs to happen
@@ -270,8 +267,8 @@ For each row in the plan's `## TODO reckoning`:
 - **Leave as TODO** — nothing to do beyond 4a's verification note. Say which items these are, so
   "left as debt" is a stated outcome rather than silence.
 
-**4b-bis. Reconcile the Stash page, when the stack was planned from one.** If any landed PR's
-description carries a `Stash:` TODO, run the profile's plan-source skill's post-landing reconcile (`.agents/profile/tooling.md` § _Plan sources_), which continues
+**4b-bis. Reconcile the plan page, when the stack was planned from one.** If any landed PR's
+description carries a `Plan page:` TODO, run the profile's plan-source skill's post-landing reconcile (`.agents/profile/tooling.md` § _Plan sources_), which continues
 landing* once for the stack's page. The report says what it published, or what the developer must
 mark when the page is manual or the publish failed.
 

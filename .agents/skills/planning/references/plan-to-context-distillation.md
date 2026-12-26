@@ -85,7 +85,7 @@ Changeset:
 
 ### State B (Target)
 
-#### @wix/example
+#### @acme/example
 **Signature API**:
 ```typescript
 interface SignatureOptions {
@@ -210,11 +210,11 @@ This PRD was distilled from planning document:
 
 ## Affected Packages
 
-- **@wix/example-server**: [README.md](../../example/example-server/README.md)
+- **@acme/example-server**: [README.md](../../example/example-server/README.md)
   - [architecture.md](../../example/example-server/docs/architecture.md) - Export job architecture
   - [api-reference.md](../../example/example-server/docs/api-reference.md) - Export endpoints
 
-- **@wix/example**: [README.md](../../example/example/README.md)
+- **@acme/example**: [README.md](../../example/example/README.md)
   - [api-reference.md](../../example/example/docs/api-reference.md) - Export client API
 
 ## Related Feature Documentation
@@ -303,13 +303,13 @@ Written as TODOs under the Green row (`## Workflow`):
 
 ## Acceptance Tests
 
-### @wix/example-server
+### @acme/example-server
 
 - **E2E**: Export large document (100 pages) without blocking (async-export.e2e.test.ts)
 - **Integration**: Export job persisted and retrieved correctly (export-job-dao.it.test.ts)
 - **Integration**: S3 archive upload and retrieval (s3-storage.it.test.ts)
 
-### @wix/example
+### @acme/example
 
 - **E2E**: Client polls status and receives completion (export-client.e2e.test.ts)
 - **Unit**: Progress calculation logic (export-progress.test.ts)

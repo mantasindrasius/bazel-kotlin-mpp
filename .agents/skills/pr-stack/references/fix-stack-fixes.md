@@ -56,7 +56,7 @@ resolution on shared catalog files). Per layer K, bottom-up:
    thread; this is the PR that owns that code. Fixes only, no drive-by refactors. A row that turns
    out to belong elsewhere is re-routed in the ledger, not implemented here. A fix that proves wrong
    or infeasible downgrades its verdict — reply on the thread; the 👍 must not dangle.
-   4a. **Apply Wave 0 Falcon / Wix Standards failures ledgered against this PR.** Fix them in this PR
+   4a. **Apply Wave 0 CI / standards-check failures ledgered against this PR.** Fix them in this PR
    — never by patching over them in a successor. Reproduce locally before fixing.
    4b. **Apply the TODO / code-issue rows the user assigned to this PR at 1e** (`Disposition: rescope
    PR #N` or a **tail PR this run added** whose job is those items). These are real implementation,
@@ -69,7 +69,7 @@ resolution on shared catalog files). Per layer K, bottom-up:
    as a draft whose own `## Workflow` carries the rest, rather than growing the diff late — and say so.
 5. **Local pass only**: the profile's changed-files lint (`.agents/profile/commands.md` § _Lint changed files_), the affected packages' `type-check` and
    tests, package-level `build` where consumers need `dist/`. Fix until green **locally**. This is the only
-   build gate after the push; do not wait for Falcon or codebot on the new SHA.
+   build gate after the push; do not wait for CI or the review bot on the new SHA.
 6. **Commit and push** — only fix-relevant files, message referencing the threads addressed. Never
    `--no-verify`, never amend. `git push --force-with-lease origin "$B"` (the rebase in step 3
    makes force-with-lease the norm here; the approvals these pushes dismiss were disclosed and
@@ -98,7 +98,7 @@ say `/merge-pr-stack` stops at them.
 
 ### Final report (this command)
 
-- Wave 0: per PR, the recorded SHA, Falcon and codebot conclusions, and which failures were ledgered.
+- Wave 0: per PR, the recorded SHA, CI and review bot conclusions, and which failures were ledgered.
 - how many threads were swept, the verdict split, and the reactions posted;
 - **every not-a-defect and decline reply posted**, with its thread link and what it argued;
 - **every comment fixed in a PR other than the one it was raised on**, with both numbers;
@@ -114,10 +114,10 @@ say `/merge-pr-stack` stops at them.
 
 ### Rules
 
-- **Wait for Falcon and codebot-review on each PR's pre-rebase SHA before rewriting that PR
+- **Wait for CI and review-bot on each PR's pre-rebase SHA before rewriting that PR
   (Wave 0).** Rebasing first drops or outdateds comments that have not been posted yet, and hides
   whether a failure already belonged to this SHA.
-- **Never wait for CI after a Wave 2 push.** Local gates only; the new SHA's Falcon/codebot is
+- **Never wait for CI after a Wave 2 push.** Local gates only; the new SHA's CI and review bot are
   `/merge-pr-stack`'s input.
 - **Sweep, validate, and react before any fix (Wave 1).** A comment on PR X whose fix belongs to a
   _predecessor_ of X can only be honoured while that predecessor is still open.

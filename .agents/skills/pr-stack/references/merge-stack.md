@@ -131,7 +131,7 @@ a stack branch, and put the driving clone on `master` rather than on a member of
 - **Fix red CI in the PR that broke it.** Never force-merge past it, never patch it in a successor.
   Never retrigger, cancel, or flakiness-build a check unprompted; stop after the same check fails on
   a third consecutive push to one PR.
-- **Re-sweep this PR's threads (whole discussion) before merging it.** Reviewers and codebot comment
+- **Re-sweep this PR's threads (whole discussion) before merging it.** Reviewers and the review bot comment
   while CI runs. Route a new fix to the PR that owns the code; a fix that belongs to a merged
   predecessor is a follow-up, said so.
 - **Validate every comment against the code at HEAD**, never against the diff hunk quoted in it.

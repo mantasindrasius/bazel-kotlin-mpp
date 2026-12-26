@@ -48,7 +48,7 @@ automates some of the bookkeeping.
 Two commands, in order. **Do not merge without the fix pass** — predecessor-comment windows close
 when a PR lands.
 
-1. **`/fix-pr-stack`** — wait for Falcon and codebot-review on each PR's **current SHA before any
+1. **`/fix-pr-stack`** — wait for CI and review-bot on each PR's **current SHA before any
    rebase**, sweep every review **thread** (the full discussion, including human replies and
    reactions to bot comments), **assess TODOs and code issues this stack added** and plan with the
    user to **rescope an existing PR** or **add PR(s) at the tail**, then bottom-up rebase, conflict
@@ -80,7 +80,7 @@ last person who should be closing an argument without showing their work. Those 
 without an approval gate, behind the agent prefix (`.agents/skills/pr/references/agent-comments.md` § _Comments posted on the
 user's behalf_), and reported back to the user afterwards.
 
-**Wait for Falcon and codebot on the pre-rebase SHA first** (`/fix-pr-stack` Wave 0). Rebasing
+**Wait for CI and the review bot on the pre-rebase SHA first** (`/fix-pr-stack` Wave 0). Rebasing
 before those runs finish drops or outdateds comments that have not been posted yet, and hides
 whether a failure already belonged to this SHA.
 
@@ -96,7 +96,7 @@ reports `merged`:
 1. `gh stack view` — confirm the order and that the bottom PR's base is the trunk. Re-sweep this
    PR's threads (reviewers comment while CI runs) and apply any comment fixes the plan still
    assigns to this PR, including ones raised on another PR's thread.
-2. Clear the review gate on the tip. At Wix that is `gh pr comment <N> --body '#skipreview'`; poll
+2. Clear the review gate on the tip. Where the review bot supports it, that is `gh pr comment <N> --body '#skipreview'`; poll
    `reviewDecision` until `APPROVED`.
 3. Wait for CI. **Poll `mergeStateStatus` until `CLEAN`, not a count of pending checks** — a check is
    registered on the rollup a moment _after_ a push, so "zero pending" is true before CI has started.

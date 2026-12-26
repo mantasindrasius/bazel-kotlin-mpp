@@ -139,7 +139,7 @@ Apply every item to each package the change creates or edits:
 ## Related
 
 - [`hexagon-testable-architecture`](../hexagon-testable-architecture/SKILL.md) — ports, adapters,
-  test doubles, Greyhound consumers and coordinators
+  test doubles, Kafka consumers and coordinators
 - [`planning/references/migration-plan.md`](../planning/references/migration-plan.md) — how a
   codebase moves toward a target architecture, one proportional step per change
 - Sources: John Ousterhout, _A Philosophy of Software Design_, ch. 4; Matt Pocock,

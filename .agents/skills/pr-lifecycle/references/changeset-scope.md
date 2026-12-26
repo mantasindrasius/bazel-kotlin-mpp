@@ -11,10 +11,10 @@ Sections of the changeset template (`.agents/skills/pr-lifecycle/references/chan
 
 **CRITICAL**: List ALL packages with documentation changes:
 
-- **@wix/package-1**: [README.md](../../{common,common-testing,packages}/package-1/README.md) - Description of changes
+- **@acme/package-1**: [README.md](../../{common,common-testing,packages}/package-1/README.md) - Description of changes
   - [architecture.md](./package-1/architecture.md) - Specific changes
   - [api-reference.md](./package-1/api-reference.md) - API updates
-- **@wix/package-2**: [README.md](../../{common,common-testing,packages}/package-2/README.md) - Description of changes
+- **@acme/package-2**: [README.md](../../{common,common-testing,packages}/package-2/README.md) - Description of changes
   - [integration.md](./package-2/integration.md) - Integration changes
 ```
 
@@ -39,8 +39,8 @@ References to feature docs (if applicable):
 
 **Purpose**: Bidirectional linking between user requirements and technical implementation.
 
-**`## Stash Tracker`** (after it) — required when the change was planned from a Wix Stash page
-(`/stash-red`, or a `/plan-pr-stack` node whose input was a Stash URL). It is the page's whole
+**`## Plan Page Tracker`** (after it) — required when the change was planned from a plan page
+(`/plan-red`, or a `/plan-pr-stack` node whose input was a plan-page URL). It is the page's whole
 policy for this PR: URL and item, when it was read, whether the agent may publish (_editable_) or
 must advise the developer (_manual_), what each publish writes, the review threads and their
 disposition, and the page's claims checked against the code. Template and rules: the profile's

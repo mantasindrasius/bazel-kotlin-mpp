@@ -58,7 +58,7 @@ the profile's build command (`.agents/profile/commands.md` § *Build a package*)
 <the step-1 scope>                                      # zero regressions against /tmp/baseline.txt
 ```
 
-- **A crate can fail `yarn lint:rust` before and after any change.** In `pdf-native-parser`,
+- **A crate can fail `yarn lint:rust` before and after any change.** In `doc-parser`,
   `--all-features` enables the `coverage` feature, whose `#![feature(coverage_attribute)]` is `E0554`
   on stable — so that failure is not yours, and `yarn test:rust` is the compile gate to use. Check
   whether a lint failure exists at baseline before believing you caused it.

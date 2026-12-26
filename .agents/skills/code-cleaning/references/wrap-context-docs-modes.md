@@ -243,7 +243,7 @@ Reason: Complete remaining work before wrapping.
 - Never wrap a PR that is staying a draft, and never defer wrapping to after merge — the trigger is
   setting the PR ready for review
 - **Never report a wrap done without the profile's docs-link check (`.agents/profile/commands.md` § _PR readiness checks_) exiting 0** — that
-  package's _build_ is the link checker, so a link orphaned by the wrap fails Falcon for a package
+  package's _build_ is the link checker, so a link orphaned by the wrap fails CI for a package
   the PR never touched
 - **Stack**: wrap only this PR's own docs — changeset, PRD, `{slug}-initial-discovery.md`, and
   `## Stack Context`. There is no shared manifest, nothing to hand to another branch, and no

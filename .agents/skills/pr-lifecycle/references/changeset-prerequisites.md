@@ -22,7 +22,7 @@ Paths are repo-relative — a record lives in the docs of the package it describ
 | --------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
 | `example/example-server/docs/todo/2026-08-14-analyzer-fallback-deferred.md` | ⛔ Blocking | The fallback this changeset must remove is the one that item records. Fixed here — see Scope                                                | _(filled by `/green`)_ |
 | `example/example-server/docs/todo/2026-07-02-subasset-revision-guard.md`    | ⚠ During    | This change writes `pageNumber` on the same path. Must not widen the lost-update window; the write stays inside the existing revision check | _(filled by `/green`)_ |
-| `example/example-api/docs/todo/2026-06-30-proto-republish.md`               | ℹ Answered  | The ambassador types shipped on 2026-08-01; the boundary cast this item asks about can go                                                   | _(filled by `/green`)_ |
+| `example/example-api/docs/todo/2026-06-30-proto-republish.md`               | ℹ Answered  | The generated API types shipped on 2026-08-01; the boundary cast this item asks about can go                                                   | _(filled by `/green`)_ |
 
 ### Code Issues
 
@@ -33,7 +33,7 @@ Paths are repo-relative — a record lives in the docs of the package it describ
 | `example/example-server/docs/code-issues/crap-asset-mapper.md`                         | — Unrelated | Same package, different call path. Recorded as considered; not fixed here                             | _(filled by `/green`)_ |
 
 _(Scanned `example/example-server/docs/code-issues/` and `example/example-common/docs/code-issues/`.
-`@wix/example-api` has no `<package-dir>/docs/code-issues/` — nobody has analyzed it, which is not the same as clean.)_
+`@acme/example-api` has no `<package-dir>/docs/code-issues/` — nobody has analyzed it, which is not the same as clean.)_
 
 ### Open Deferred Answers
 

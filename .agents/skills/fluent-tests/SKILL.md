@@ -19,7 +19,6 @@ Write tests that a human or AI can read like a specification. Every test should 
 
 - For TDD workflow/process — use `tdd` or `tdd-workflow` instead
 - For browser QA automation — use `qa` instead
-- For fixing flaky tests — use `sled3-flaky-doctor` or `fix-flaky-test` instead
 
 ## Core Principles
 
@@ -37,7 +36,7 @@ Write tests that a human or AI can read like a specification. Every test should 
 ### 1. Detect Context
 
 Read existing tests in the project. Identify:
-- Language and test framework (vitest, cypress, playwright, sled3, specs2, jupiter, etc.)
+- Language and test framework (vitest, cypress, playwright, specs2, jupiter, etc.)
 - Existing patterns, matchers, builders, or drivers
 - Naming conventions and file locations
 
@@ -50,7 +49,6 @@ Read the reference file matching the project's language:
   - [references/typescript/vitest.md](references/typescript/vitest.md) — builders, custom matchers, describe structure, async
   - [references/typescript/cypress-e2e.md](references/typescript/cypress-e2e.md) — custom commands, page objects
   - [references/typescript/cypress-component.md](references/typescript/cypress-component.md) — fluent driver pattern, scenic() example
-  - [references/typescript/sled3.md](references/typescript/sled3.md) — driver-backed specs, data-hook selectors, Wix conventions
   - [references/typescript/playwright.md](references/typescript/playwright.md) — expect.extend, page object model
 - **Scala**: [references/scala/specs2.md](references/scala/specs2.md) — should blocks, Ctx trait, matchers, builders
 - **Java**: [references/java/jupiter.md](references/java/jupiter.md) — @DisplayName, AssertJ, custom asserts, parameterized tests

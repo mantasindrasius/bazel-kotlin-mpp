@@ -1,18 +1,11 @@
-# Local edits to vendored skills
+# Local edits to the skills
 
-`.agents/skills/` and `.agents/commands/` are vendored from the `qape-skills` **core** pack, plus
-the `coder-remote` and `cursor-subagent` skills from the **wix** pack (`.agents/qape-skills.lock.json`),
-and the Rust test references of `fluent-tests-rust` from `tddy-coder`
-(`.agents/vendored-skills.lock.json`), except the local skills and commands listed at the end. The vendored files are kept as the packs
-ship them; the only changes are the edits below: wiring that hooks the two local skills into the
-pack, the Coder settings for this repository, the operator's test-style migration policy, and the
-Bazel commands in the Rust test references. `qape-skills status` lists these files as modified; that is
-expected. Every edit ends with a `(Local edit — …: .agents/profile/local-edits.md)` pointer, so
-`grep -rl 'profile/local-edits.md' .agents/skills .agents/commands` lists them.
+The skills and commands were imported and then edited; this file lists the edits. Most end with a
+`(Local edit — …: .agents/profile/local-edits.md)` pointer, so
+`grep -rl 'profile/local-edits.md' .agents/skills .agents/commands` lists them. Names of one organization's tools,
+packages and services were also replaced throughout with neutral ones; those edits carry no pointer.
 
-After `qape-skills update`, for each `<path>.qape-skills-new` file: take the new version, re-apply
-the edit named below at the same anchor with the same wording, and delete the `.qape-skills-new`
-file. Paths without `.agents/commands/` are under `.agents/skills/`.
+Paths without `.agents/commands/` are under `.agents/skills/`.
 
 ## PR streaks — wiring for the local `pr-streak` skill
 
@@ -43,7 +36,7 @@ file. Paths without `.agents/commands/` are under `.agents/skills/`.
 
 | Files | Edit (anchor) |
 | --- | --- |
-| `coder-remote/references/workspace-setup.md` | § _1. Local prerequisites_, the `coder whoami` row: the deployment URL is read from `.agents/profile/tooling.md` § _Coder deployment_ instead of a hardcoded Wix URL; § exit-codes table, row **18**: a generic "authorize the key for your GitHub org's SSO" in place of the `wix-private` org |
+| `coder-remote/references/workspace-setup.md` | § _1. Local prerequisites_, the `coder whoami` row: the deployment URL is read from `.agents/profile/tooling.md` § _Coder deployment_ instead of a hardcoded URL; § exit-codes table, row **18**: a generic "authorize the key for your GitHub org's SSO" in place of a named org |
 | `coder-remote/SKILL.md` | a `TODO(bazel-workspace)` note after "This skill owns the workspace.": the yarn steps do not apply to this Bazel + Rust repository; the profile's Coder sections |
 | `coder-remote/references/main-agent-steps.md` | a `TODO(bazel-workspace)` note under § _2. A worktree per unit of work_: no `scripts/setup-worktree.sh` or `yarn install` here |
 
@@ -154,9 +147,8 @@ but for the two short lines of `pr-wrap.md` named last.
 
 ## Rust tests — the vendored `fluent-tests-rust` references
 
-`.agents/skills/fluent-tests-rust/references/` is vendored from the `tddy-coder` repository, not from
-a qape-skills pack: `.agents/vendored-skills.lock.json` records the repository, the commit, and each
-file's upstream path and hash. `qape-skills update` does not touch these files. To take a newer
+`.agents/skills/fluent-tests-rust/references/` is vendored from the `tddy-coder` repository:
+`.agents/vendored-skills.lock.json` records the repository, the commit, and each file's upstream path and hash. To take a newer
 upstream: copy the upstream file over the local one, re-apply the edits below at the same anchors with
 the same wording, and update the commit and both hashes in the lock. Each edit ends with a
 `(Local edit — Bazel-only Rust tests: …)` pointer.
@@ -168,9 +160,6 @@ the same wording, and update the commit and both hashes in the lock. Each edit e
 
 ## Local skills and commands
 
-`.agents/skills/pr-streak/`, `.agents/skills/pr-coordination/` and
-`.agents/commands/{plan-pr-streak,yolo-pr-streak,merge-pr-streak}.md` belong to this repository,
-not to a pack: `qape-skills update` only touches the files in the lock, so it never changes or
-deletes them. `.agents/skills/fluent-tests/` is installed by `aicm` (`aicm.json`, `aicm.lock`).
-`.agents/skills/fluent-tests-rust/SKILL.md` belongs to this repository; its `references/` are
-vendored from `tddy-coder` (above).
+`.agents/skills/pr-streak/`, `.agents/skills/pr-coordination/`, `.agents/skills/fluent-tests-kotlin/`,
+`.agents/skills/fluent-tests-rust/SKILL.md` and `.agents/commands/{plan-pr-streak,yolo-pr-streak,merge-pr-streak}.md`
+were written for these repositories.

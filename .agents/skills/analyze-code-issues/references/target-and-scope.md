@@ -2,7 +2,7 @@
 
 ## 1. Identify the target
 
-Package directory (e.g. `example/pdf-native-parser`) or specific files. State scope in the output.
+Package directory (e.g. `example/doc-parser`) or specific files. State scope in the output.
 
 ## 1.5. Read the existing record first — this is a re-measurement, not a first look
 
@@ -100,9 +100,9 @@ If a tier has no coverage script, say so in the targeting note. Do **not** treat
 Produces `coverage/per-test/*`, `coverage-final.json` (TS), `rust-coverage-final.json` (Rust),
 `python-coverage-final.json` (Python) per directory.
 
-Python is a **first-class language here**, not an afterthought: `@wix/code-analysis` registers a
+Python is a **first-class language here**, not an afterthought: `code-analysis` registers a
 `pythonLanguageProvider` supplying complexity (through the `source-metrics` binary's
-`rustpython-parser` front end) and the coverage join, and `@wix/python-toolchain`'s pytest plugin
+`rustpython-parser` front end) and the coverage join, and `python-toolchain`'s pytest plugin
 writes the per-test artifacts as `per-test/*.py.json`. CRAP, `issues`, `hot-files` and
 `duplicate-tests` all cover Python.
 

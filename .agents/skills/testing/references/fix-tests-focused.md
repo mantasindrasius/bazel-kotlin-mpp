@@ -304,7 +304,7 @@ If changeset exists, update "Validation Results":
 
 **Symptom**: Test passes sometimes, fails other times
 **Debug approach**: Enable async operation logging
-**Fix**: Use `wix-eventually` or proper async/await
+**Fix**: Use `eventually` or proper async/await
 
 ### Pattern 2: Test Order Dependencies
 

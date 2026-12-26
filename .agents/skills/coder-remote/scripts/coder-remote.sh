@@ -111,7 +111,7 @@ cmd_setup() {
   echo "$out"
 
   grep -q '^TOOLS_MISSING=.' <<<"$out" && die $EXIT_WORKSPACE "missing tools on '$ws' and no passwordless sudo to install them — use a different template"
-  grep -q '^TOOLS_MISSING_FROM_TEMPLATE=' <<<"$out" && die $EXIT_WORKSPACE "the workspace's template lacks node/corepack/gh — use an ec2-monorepo workspace"
+  grep -q '^TOOLS_MISSING_FROM_TEMPLATE=' <<<"$out" && die $EXIT_WORKSPACE "the workspace's template lacks node/corepack/gh — use an development workspace"
   grep -q '^GITHUB_SSH=no' <<<"$out" && die $EXIT_GITHUB_SSH \
     "GitHub does not accept the workspace's SSH key. The user must run \`coder publickey\` locally, add the key at https://github.com/settings/ssh/new, and authorize it for the org's SSO; then run setup again"
   grep -q '^YARN_VERSION=missing' <<<"$out" && die $EXIT_WORKSPACE "yarn is not runnable in $REMOTE_REPO on '$ws'"

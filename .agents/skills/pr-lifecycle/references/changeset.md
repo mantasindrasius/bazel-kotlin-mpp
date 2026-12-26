@@ -293,13 +293,13 @@ Describe target implementation state:
 
 Specific changes per package:
 
-#### @wix/package-1
+#### @acme/package-1
 
 - **Architecture**: Change description
 - **API**: New endpoints/functions
 - **Implementation**: Core algorithm changes
 
-#### @wix/package-2
+#### @acme/package-2
 
 - **Integration**: How integration changes
 - **Dependencies**: New dependencies

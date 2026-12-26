@@ -52,7 +52,7 @@ All PRD documents are created in a single global directory regardless of which p
 **CRITICAL**: List ALL feature documents affected by this PRD:
 
 - **Primary Feature**: [Feature Name](../example-editor/feature-name.md) - Description of primary changes
-- **Related Feature 1**: [Feature Name](../pdf-native-parser/related-feature-1.md) - Description of secondary impact
+- **Related Feature 1**: [Feature Name](../doc-parser/related-feature-1.md) - Description of secondary impact
 - **Related Feature 2**: [Feature Name](../example-api/related-feature-2.md) - Description of dependency changes
 
 ## Summary
@@ -268,7 +268,7 @@ Use a single PRD document when:
 
 ### Secondary Features
 - **[Feature C](../example-editor/feature-c.md)** - UI updates to reflect new capabilities
-- **[Feature D](../pdf-native-parser/feature-d.md)** - Documentation updates
+- **[Feature D](../doc-parser/feature-d.md)** - Documentation updates
 
 ### Dependencies
 - **[Feature E](../infrastructure/feature-e.md)** - No code changes, but updated integration examples
@@ -373,7 +373,7 @@ Requirements change → Create PRD → Implement → Wrap → Updated feature do
 
 - `docs/<area>/example-editor/error-handling.md`
 - `docs/<area>/example-api/observability.md`
-- `docs/<area>/pdf-native-parser/diagnostics.md`
+- `docs/<area>/doc-parser/diagnostics.md`
 
 **Type**: Technical Improvement
 

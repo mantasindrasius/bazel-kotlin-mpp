@@ -634,7 +634,6 @@ Tests should use the shortest timeout that reliably passes. A generous timeout h
 | Unit test | < 100ms | 100ms |
 | Integration test | < 500ms | 1,000ms |
 | E2E (Playwright, Cypress) | < 5s | 10s |
-| Sled3 | < 15s | 30s |
 
 These are per-test budgets, not per-suite. A unit test suite with 200 tests should finish in seconds, not minutes.
 

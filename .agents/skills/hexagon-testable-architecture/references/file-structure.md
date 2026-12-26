@@ -13,7 +13,7 @@
 │   │   └── secondary/
 │   │       ├── IRepository.ts
 │   │       ├── IStorageAdapter.ts
-│   │       ├── IEventPublisher.ts      # Greyhound producer port
+│   │       ├── IEventPublisher.ts      # Kafka producer port
 │   │       ├── IServiceClient.ts       # Service client port
 │   │       ├── IHttpClient.ts          # Fetch port
 │   │       └── IJobCoordinator.ts      # Internal async coordinator
@@ -23,19 +23,19 @@
 │   │
 │   ├── adapters/                    # Infrastructure
 │   │   ├── repositories/
-│   │   │   └── ambassador-repository.ts
+│   │   │   └── data-store-repository.ts
 │   │   ├── storage/
 │   │   │   └── media-platform-adapter.ts
 │   │   ├── events/
-│   │   │   └── greyhound-event-publisher.ts  # Greyhound producer
+│   │   │   └── kafka-event-publisher.ts  # Kafka producer
 │   │   ├── clients/
 │   │   │   ├── icon-service-client.ts        # gRPC service client
 │   │   │   └── fetch-http-client.ts          # Fetch wrapper
 │   │   └── coordinators/
-│   │       ├── greyhound-job-coordinator.ts  # Production (internal Greyhound)
+│   │       ├── kafka-job-coordinator.ts  # Production (internal Kafka)
 │   │       └── in-memory-job-coordinator.ts  # Test (synchronous)
 │   │
-│   ├── consumers/                   # External Greyhound (outside hexagon)
+│   ├── consumers/                   # External Kafka (outside hexagon)
 │   │   └── events-consumer.ts
 │   │
 │   └── exported-components/         # React components (frontend hexagon core)

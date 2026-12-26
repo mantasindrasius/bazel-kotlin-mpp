@@ -7,15 +7,15 @@ plus a hard gate before the first rewrite:
 
 | Wave                  | Scope                                           | What it does                                                                                                                                                                                                                         | Gate                                                           |
 | --------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| **0 — Pre-rebase CI** | each still-open PR, on its **current HEAD SHA** | wait for **Falcon** and **codebot-review** to finish on that SHA so their failures and review comments exist before anything is rewritten                                                                                            | those checks completed (pass, fail, or classified flake/infra) |
+| **0 — Pre-rebase CI** | each still-open PR, on its **current HEAD SHA** | wait for **CI** and **the review bot** to finish on that SHA so their failures and review comments exist before anything is rewritten                                                                                            | those checks completed (pass, fail, or classified flake/infra) |
 | **1 — Sweep**         | whole stack, once                               | validate every open review **thread**, signal each verdict, **assess every TODO and code issue this stack added**, and plan with the user whether to **rescope an existing PR** or **add PR(s) at the tail**                         | user approves the plan                                         |
-| **2 — Fix**           | PR-by-PR, bottom-up                             | rebase onto the parent, resolve conflicts, apply assigned comment fixes, **rescoped TODOs / tail-PR items**, and pre-rebase Falcon/codebot failures, **local pass only** — push and move on, **never waiting for CI after the push** | local checks green                                             |
+| **2 — Fix**           | PR-by-PR, bottom-up                             | rebase onto the parent, resolve conflicts, apply assigned comment fixes, **rescoped TODOs / tail-PR items**, and pre-rebase CI and review bot failures, **local pass only** — push and move on, **never waiting for CI after the push** | local checks green                                             |
 
 **This command does not merge.** Landing is `/merge-pr-stack`. Do not post `#skipreview`, do not call
 `merge-async`, do not poll `mergeStateStatus` after a push.
 
-Wave 0 exists so rebase does not race the bots: codebot comments on the SHA you are about to rewrite,
-and Falcon failures on that SHA are known defects rather than ghosts that appear after you have
+Wave 0 exists so rebase does not race the bots: the review bot comments on the SHA you are about to rewrite,
+and CI failures on that SHA are known defects rather than ghosts that appear after you have
 already moved the tip. Wave 2 exists so every PR's fixes are pushed early: by the time
 `/merge-pr-stack` reaches a PR, its CI has been running since this command pushed it.
 
@@ -24,7 +24,7 @@ Load the `pr-stack` skill (`.agents/skills/pr-stack/SKILL.md`) first —
 define the mechanics this command drives up to, but not including, merge.
 
 **Use this when** the stack is planned, implemented, and wrapped (or otherwise ready to be made
-mergeable): comments to triage, branches to rebase, conflicts to resolve, Falcon/codebot failures to
+mergeable): comments to triage, branches to rebase, conflicts to resolve, CI and review bot failures to
 fix. **Do not use it** to land the stack (`/merge-pr-stack`), to fix a single PR (`/fix-pr`), or an
 unregistered chain (`/merge` + `/repoint`).
 
@@ -71,7 +71,7 @@ carry over.
 by a worktree cannot be rebased. `git worktree list` — remove or move any worktree holding a stack
 branch, and put the driving clone on `master` rather than on a member of the stack.
 
-## Wave 0: Wait for Falcon and codebot on the current SHA — BEFORE any rebase
+## Wave 0: Wait for CI and the review bot on the current SHA — BEFORE any rebase
 
 **Do this before rewriting any branch.** Capture each open PR's HEAD SHA first, then wait on **that**
 SHA. An ancestor you later rebase does not change a successor's SHA, so a successor's wait is still
@@ -85,16 +85,15 @@ sha=$(gh pr view "$N" --json headRefOid --jq .headRefOid)
 printf '#%s sha=%s\n' "$N" "$sha"
 ```
 
-For each still-open PR, poll until **Falcon** and **codebot-review** (the GitHub check whose name
-matches `/[Cc]odebot/` or `codebot-review`) have left `pending` on **that recorded SHA**. Do **not**
-use `gh pr checks <N>` or `scripts/poll-falcon-pr-check.sh` for this wait — both inspect the PR's
+For each still-open PR, poll until **CI** and **the review bot** (its GitHub check) have left `pending` on **that recorded SHA**. Do **not**
+use `gh pr checks <N>` or `scripts/poll-pr-check.sh` for this wait — both inspect the PR's
 **current** head, which can move during the wait and make the gate pass on a different SHA.
 
 ```bash
 # Poll the recorded SHA. $repo was set in Step 0; $sha is the captured headRefOid.
 gh api "repos/${repo}/commits/${sha}/status" --jq '.statuses[] | {context,state}'
 gh api "repos/${repo}/commits/${sha}/check-runs" \
-  --jq '.check_runs[] | select(.name | test("Falcon|codebot";"i")) | {name,status,conclusion}'
+  --jq '.check_runs[] | select(.name | test("<CI check>|<review bot check>";"i")) | {name,status,conclusion}'
 ```
 
 Background a poll if the harness would otherwise time out (`block_until_ms: 0` / equivalent) so you
@@ -103,20 +102,20 @@ treat "poll is running" as the moment to yield. Wave 0 is a wait; Wave 2 after t
 
 | Result on the recorded SHA                       | What to do                                                                            |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| **Falcon / codebot pass**                        | note it; no extra fix queue from checks                                               |
-| **Falcon fail (change-caused or Wix Standards)** | ledger it as Wave 2 work on **this** PR (the PR that broke it)                        |
-| **codebot-review completed**                     | its inline comments now exist — Wave 1 will sweep them                                |
-| **codebot-review still pending**                 | keep waiting — rebasing now drops or outdateds comments that have not been posted yet |
+| **CI and the review bot pass**                        | note it; no extra fix queue from checks                                               |
+| **CI fail (change-caused or standards check)** | ledger it as Wave 2 work on **this** PR (the PR that broke it)                        |
+| **review-bot completed**                     | its inline comments now exist — Wave 1 will sweep them                                |
+| **review-bot still pending**                 | keep waiting — rebasing now drops or outdateds comments that have not been posted yet |
 | **Flaky / infra / known timeout**                | report with evidence; **ask** before retriggering — never retrigger unprompted        |
 
 Diagnose CI failures with the profile's CI-tracing skill
 (`.agents/profile/tooling.md` § _CI build tracing_) and its known-patterns companion. Classify
-before Wave 2: change-caused and Wix Standards are fix queue; flake/infra is reported.
+before Wave 2: change-caused and standards check are fix queue; flake/infra is reported.
 
 **Do not rebase, force-push, or apply comment fixes during Wave 0.** The wait is so Wave 1 sees a
 complete comment set and Wave 2 knows which failures already belonged to this SHA.
 
-When every open PR's recorded SHA has a completed Falcon and codebot-review (or the user has
+When every open PR's recorded SHA has a completed CI and review-bot (or the user has
 classified a remaining pending check as skippable infra), continue to Wave 1.
 
 ## Wave 1: Sweep the comments, validate them, react, and write the plan
@@ -187,8 +186,8 @@ gh api "repos/$repo/pulls/<N>/reviews"   --jq '.[] | select(.body != "") | "\(.i
   skipped threads in the plan rather than dropping them silently.
 - `isOutdated: true` is a signal, not a dismissal. Resolve against the code at HEAD, never the
   quoted hunk.
-- Pure-automation noise (CI status bots, Falcon failure comments, danger summaries) is not a review
-  comment — Falcon failures are Wave 0 input, already ledgered. **codebot-review comments are
+- Pure-automation noise (CI status bots, CI failure comments, danger summaries) is not a review
+  comment — CI failures are Wave 0 input, already ledgered. **review-bot comments are
   review comments** — they are why Wave 0 waited.
 
 #### 1c. Validate each thread against the code as it stands — never against the comment

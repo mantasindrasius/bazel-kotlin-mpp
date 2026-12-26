@@ -27,8 +27,8 @@ Beside it, the caller inventory from step 3.5 — what the restructure rewrites 
 and the hand seams:
 
 ```
-external importers   14 files across @wix/example, @wix/pdf-mcp-server
-string references    2 — vi.mock('../pdf/PdfHelper') in @wix/example, one config path
+external importers   14 files across @acme/example, @acme/doc-server
+string references    2 — vi.mock('../pdf/PdfHelper') in @acme/example, one config path
 facade               none (TypeScript; reexport is Rust-only)
 hand seams           the vi.mock path; package.json "exports" entry
 ```
@@ -59,7 +59,7 @@ grepping the package's docs for every path and symbol the plan touches:
 
 ```bash
 grep -rn -e 'PdfHelper' -e 'src/pdf/PdfHelper' \
-  common-testing/pdf-test-helpers/README.md common-testing/pdf-test-helpers/AGENTS.md
+  common-testing/doc-test-helpers/README.md common-testing/doc-test-helpers/AGENTS.md
 ```
 
 Each hit the restructure makes untrue becomes one TODO under the Wrap row, named down to the file and

@@ -17,7 +17,7 @@ The sections, in this order. Blocks marked _(when …)_ appear only then; the re
 
 <Why this PR exists and what it delivers, in one to three sentences — the changeset's `## Summary`,
 in the tense of the stage: "Plans …" / "Adds …, red tests committed" / "Adds …".>
-<Planned against: the PRD / issue / Stash item, when there is one.>
+<Planned against: the PRD / issue / plan-page item, when there is one.>
 
 ## Changes
 
@@ -95,7 +95,7 @@ gh api -X PATCH "repos/$repo/pulls/$N" -F body=@tmp/pr-body.md --jq .html_url
 ```
 
 Use `gh api -X PATCH … -F body=@file`. `gh pr edit --body-file tmp/pr-body.md` does the same where it
-works, but in some Wix orgs `gh pr edit` fails with _"Projects (classic) is being deprecated"_
+works, but in some GitHub organizations `gh pr edit` fails with _"Projects (classic) is being deprecated"_
 (`.agents/skills/pr-stack/references/pr-titles.md`). Pass the body from a file so newlines and
 backticks survive. Then check it: `gh pr view "$N" --json body --jq .body | grep -c '^## Purpose$'`
 is `1`.

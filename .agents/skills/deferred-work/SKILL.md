@@ -33,7 +33,7 @@ docs/<area>/deferred-answers/         ← THE RECORD: a Product question #yolo d
     └── planning-cross-check.md       ← Step 2b: verdicts, right-sizing, restructure prerequisite
 ```
 
-`<package>` is the package's **directory**, not its npm name: a record for `@wix/example-server`
+`<package>` is the package's **directory**, not its npm name: a record for `@acme/example-server`
 lives at `example/example-server/docs/code-issues/`. Shell snippets throughout use
 `PKG=<the package directory>`, so the two record directories are `$PKG/docs/todo/` and
 `$PKG/docs/code-issues/`.
@@ -64,7 +64,7 @@ Before writing a TODO for **planned** scope, the deferral must pass **all four**
 
 Legitimate blockers, concretely:
 
-- an external dependency that does not exist yet — an unpublished `@wix/ambassador-*` type, an
+- an external dependency that does not exist yet — an unpublished `@acme/*-api` type, an
   unregistered permission scope, another team's endpoint, a proto not yet republished;
 - a decision only the developer can make, which they were asked for and postponed;
 - a predecessor PR in the same stack that is still a stub (the stack's own sequencing);

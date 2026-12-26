@@ -65,7 +65,7 @@ State A below is distilled from that file. Do not duplicate grep traces or file 
 
 ## Affected Packages
 
-- **@wix/{package}**: [README.md](...) — {one line: what a reader of these docs would notice}
+- **@acme/{package}**: [README.md](...) — {one line: what a reader of these docs would notice}
   - {doc file} — {section}, or `no dev-doc change: the facade keeps every documented entry point`
 
 ## Target size
@@ -283,7 +283,7 @@ the package has no `docs/`. Release-note style, past tense, and carrying the evi
 
 **Date:** 2026-08-21
 **Type:** Refactor
-**Packages:** @wix/pdf-test-helpers
+**Packages:** @acme/doc-test-helpers
 
 A facade over 20 modules under `src/pdf/helpers/`, grouped by what they build. `PdfHelper` stays a
 class because `PdfHelperWithFormXObjects` copies its statics with `Object.getOwnPropertyNames` +

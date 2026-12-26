@@ -102,8 +102,8 @@ Those come in pass 2, as each PR's second commit.
   a `Workflow override` from the interview is written into the rows themselves. In commit 1 the
   Plan row is ✅ with today's date and what it wrote; every other row is ⬜. These rows are the node's dispatch — `/next`, `/yolo` and `/yolo-pr-stack` read the
   stage from it, not from this command.
-- **A Stash-planned stack: every node's changeset carries `## Stash Tracker`** for the page item(s)
-  that node delivers, and the publish TODOs (the Stash Tracker template comes from the profile's plan-source skill, `.agents/profile/tooling.md` § _Plan sources_): under the guardrail row, `Stash: PR #<N> · draft listed by the pass-1
+- **A plan-page stack: every node's changeset carries `## Plan Page Tracker`** for the page item(s)
+  that node delivers, and the publish TODOs (the Plan Page Tracker template comes from the profile's plan-source skill, `.agents/profile/tooling.md` § _Plan sources_): under the guardrail row, `Plan page: PR #<N> · draft listed by the pass-1
   publish` (ticked in commit 2, once the publish happened). The ready publish is not a TODO:
   `/pr-wrap` step 9 makes it once it readies the draft (`PR #<N> · ready for review`, the
   reconcile, the `--resolve` ids of the threads this node addresses). In manual mode each reads as advice to the developer.

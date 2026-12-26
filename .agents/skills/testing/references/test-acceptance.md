@@ -66,7 +66,7 @@ Cross-reference with feature/PRD document:
 
 **Overall Status**: ✅ All Passing | ⚠️ Some Failing | ❌ Multiple Failures
 
-### @wix/package-1
+### @acme/package-1
 
 - [x] **E2E**: Complete workflow test ✅
 - [x] **Integration**: Service integration test ✅
@@ -74,7 +74,7 @@ Cross-reference with feature/PRD document:
   - Reason: Edge case not properly handled
   - Action: Fix edge case logic in src/handler.ts
 
-### @wix/package-2
+### @acme/package-2
 
 - [x] **Integration**: Database operations ✅
 

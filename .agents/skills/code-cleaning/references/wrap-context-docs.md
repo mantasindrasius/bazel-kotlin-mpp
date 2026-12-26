@@ -84,7 +84,7 @@ A history file is write-once, so a re-wrap adds a new dated file, and the reposi
 
 **Date:** YYYY-MM-DD
 **Type:** Feature | Bug Fix | Refactor | Architecture Change
-**Packages:** @wix/package
+**Packages:** @acme/package
 
 {release-note body in past tense}
 

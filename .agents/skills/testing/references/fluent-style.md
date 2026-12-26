@@ -11,8 +11,7 @@ the references under `.agents/skills/fluent-tests/references/`. This file is the
 around it: when it applies, how a test is scored, what a non-fluent suite becomes, and which suites a
 Wrap or a refactor PR migrates as it passes through them. (Local edit — test-style migration in Wrap and refactor PRs: `.agents/profile/local-edits.md`.)
 
-`fluent-tests` is installed by `aicm` (run `npx aicm install` deliberately — it is not wired to
-any install hook) and an install overwrites it. **Never edit it to carry repo rules** — they go here.
+`fluent-tests` is the language-neutral skill. **Never edit it to carry repo rules** — they go here.
 
 ## The mandate
 
@@ -26,7 +25,7 @@ any install hook) and an install overwrites it. **Never edit it to carry repo ru
 It applies to every command that writes tests — `/plan-red`, `/red`, `/reproduce`, `/plan-ft-dev`
 (its testing plan), `/plan-pr-stack` 6e, `/story-red`, `/green` and `/green-100` (tests added for
 coverage), `/plan-test-rebalance` (replacement tests), `/fix-tests` (a test rewritten to fix it) — and
-to every tier: unit, in-memory integration, e2e, Cypress component, sled. The rhombus decides the tier;
+to every tier: unit, in-memory integration, e2e, Cypress component. The rhombus decides the tier;
 this decides the shape.
 
 A fluent test sitting in a non-fluent file looks inconsistent. Within the bound that lasts only until
@@ -82,7 +81,7 @@ A pre-existing suite below 7 becomes a record in the
 ```
 
 ```markdown
-**Location:** `src/services/pdf-edit-service.it.test.ts` — whole suite
+**Location:** `src/services/doc-edit-service.it.test.ts` — whole suite
 **Category:** non-fluent-tests
 **Detected:** YYYY-MM-DD by the fluent rubric (`testing/references/fluent-style.md`), via `/pr-wrap` step 2
 **Metrics:** fluent score 4.6/10 · 31 tests · 24 below 8 · most-failed checks: 5 (builders) ×22, 6 (intent) ×19

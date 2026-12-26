@@ -10,7 +10,7 @@ Implement production-quality code to make failing tests pass. **Code quality > T
 ## Workflow row
 
 Follows the `pr-lifecycle` skill (`.agents/skills/pr-lifecycle/SKILL.md`). Owns
-**Green** (feature, bugfix, story, stash presets), **Implement** (infra) and **Migrate** (test-style).
+**Green** (feature, bugfix, story, plan-page presets), **Implement** (infra) and **Migrate** (test-style).
 Result: `<n>/<n> green @ <sha>`; for Implement, that the `## Verification` command now produces the
 planned after-output; for Migrate, the after-state against the recorded before-state — same tests
 green, every behaviour still asserted, coverage not lower, each suite's fluent score ≥ 8. Migrate

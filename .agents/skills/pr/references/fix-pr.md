@@ -62,7 +62,7 @@ Only on request — never chosen on the agent's own initiative. Every modifier t
   entangled with unrelated in-flight work.
 - If the PR body's `## Workflow` still carries rows after Wrap (PR, Checks and threads, Approve,
   Land — planned before the rows ended at Wrap), first carry out what an open TODO under them
-  still owes outside GitHub's own state — an open `Stash:` ready publish is made now, per the
+  still owes outside GitHub's own state — an open `Plan page:` ready publish is made now, per the
   the profile's plan-source skill (`.agents/profile/tooling.md` § _Plan sources_), whose publish procedure applies once `isDraft` is false; manual mode reports the
   advice) — then delete the rows with their TODOs from the body (`pr-lifecycle` skill, step
   contract step 2 _Rows after Wrap_) and say so in the report. The other TODOs (checks, threads,
@@ -97,7 +97,7 @@ Process the queue (agreed comments + change-caused/standards check failures) as 
    - the profile's changed-files lint (`.agents/profile/commands.md` § _Lint changed files_) and the affected packages' `type-check` / tests must
      pass locally.
    - **Fix the class, not the instance**, and run `.agents/skills/coding/references/review-bar.md`
-     on the fix diff before pushing (§ _Fixing a finding without opening the next one_). Codebot
+     on the fix diff before pushing (§ _Fixing a finding without opening the next one_). The review bot
      re-reviews every push: a sibling path left with the same mistake, or a fix that opens the next
      hole, is the next round's finding.
    - If a fix turns out to be wrong or infeasible mid-implementation, downgrade the verdict:
@@ -113,7 +113,7 @@ Process the queue (agreed comments + change-caused/standards check failures) as 
    - Optionally (and when the fix is non-obvious, do) reply on the thread with the commit SHA:
      `Fixed in <short-sha>` (behind the agent prefix, like every reply).
    - **Never resolve human review threads.** Under the standing owner permission, a PR owner may
-     resolve a fixed Codebot thread after the fix is pushed, verified, replied to and marked 🚀.
+     resolve a fixed review bot thread after the fix is pushed, verified, replied to and marked 🚀.
      Do not resolve an unfixed or newly questioned thread merely to clear the gate.
    - 🚀 goes only on comments whose fix is actually pushed and verified — a partially-addressed
      comment gets a reply describing what remains, not a rocket.
@@ -136,7 +136,7 @@ number. If the profile names none, walk this section's checks by hand.
 
 Require exit 0 on the current ready PR and the pushed head. This checks every commit's package-doc
 routing (including hand edits after a wrap), local doc edits, remaining WIP,
-exact-head Falcon completion and review-thread acknowledgements. Quiet resolved threads pass;
+exact-head CI completion and review-thread acknowledgements. Quiet resolved threads pass;
 later non-owner activity requires a newer owner reply or 🚀 even on a resolved thread. GitHub exposes
 `resolvedBy` but no `resolvedAt`, so the check conservatively treats comments, edits and reactions
 after the opening comment as potentially post-resolution.
@@ -144,7 +144,7 @@ An unresolved thread also passes when the PR owner's latest reply declares a fix
 this PR and the owner has added the 🚀 reaction. Use `Fixed in <commit SHA>` so the gate can bind
 the attestation to this PR; later non-owner activity requires a newer acknowledgement, and a later
 reviewer reply requires the latest reply to be the owner's fix declaration. This is the owner's attestation,
-not automatic proof that the defect is fixed. The owner may resolve fixed Codebot threads under
+not automatic proof that the defect is fixed. The owner may resolve fixed review bot threads under
 the standing permission after replying and marking 🚀; human threads remain with their reviewer.
 Passing this pre-review gate does not relax the workflow's separate merge-time thread rules.
 If the gate fails, keep the review request unsent, fix the named failures and rerun;
@@ -174,7 +174,7 @@ any later commit or push invalidates the result. Route doc corrections through t
   author-replied thread.
 - **Reactions are the protocol**: 👍 before fixing, 🚀 once pushed; never double-react, never 👎,
   never 👍 without fixing or walking it back, never 🚀 an unpushed or partial fix, never resolve a
-  human thread; only fixed Codebot threads may be owner-resolved under the standing permission.
+  human thread; only fixed review bot threads may be owner-resolved under the standing permission.
 - **Never wait for the full check run to start fixing**; never one blocking 30-minute poll.
 - **Never retrigger, cancel, or flakiness-build a check unprompted.**
 - **Done only on a terminal, green head SHA** after the final sweep (Step 6).

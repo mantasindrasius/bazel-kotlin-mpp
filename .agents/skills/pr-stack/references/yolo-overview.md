@@ -9,7 +9,7 @@ two points named in `references/yolo-pipeline-dispatch.md` § _Hooks into pass 2
 relaxed. The pipeline only runs the rows each node's changeset already lists after its planning
 rows.
 
-**A Stash page as the input** works as it does for `/plan-pr-stack` (its Step 1, the
+**A plan page as the input** works as it does for `/plan-pr-stack` (its Step 1, the
 profile's plan-source skill, `.agents/profile/tooling.md` § _Plan sources_): the planning reads and verifies the page, and the Plan publish is
 a TODO in each node's changeset. The ready publish is not a TODO: each node's `[W]` stage makes it,
 `/pr-wrap` step 9 right after it readies the draft, so the page shows each node ready for review

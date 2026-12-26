@@ -10,7 +10,7 @@ Rust and Python all ship correct refactoring engines — the language service, r
 this skill reaches them.
 
 **The rule that shapes everything here: you never write the moved or extracted code.** You write a
-plan of _intents_. `@wix/code-restructuring` resolves each intent through the language's own engine,
+plan of _intents_. `code-restructuring` resolves each intent through the language's own engine,
 which produces every character of the result.
 
 A restructure claims to preserve behaviour. That claim is only ever a **comparison between two

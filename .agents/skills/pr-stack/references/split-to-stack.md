@@ -297,7 +297,7 @@ independently mergeable: its tests must not assert B2 behaviour.
 ## Step 5: Point the GitHub bases — PRs that already exist
 
 Retarget via the **REST API**, not `gh pr edit --base` (that can fail with a _"Projects (classic)
-is being deprecated"_ GraphQL error in some Wix orgs):
+is being deprecated"_ GraphQL error in some GitHub organizations):
 
 ```bash
 repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)

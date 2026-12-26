@@ -23,8 +23,7 @@ List which documents are in context at the top of the report, so the developer c
 Find the failing tests in this order, and stop at the first that answers:
 
 1. The tests the user named.
-2. The failing checks on the PR's head SHA — Falcon already ran every package
-   (`/trace-falcon-build`); take the failing test names from it.
+2. The failing checks on the PR's head SHA — CI already ran every package; take the failing test names from it.
 3. The PR's tests: the test files it changed and the tests of the files it changed
    (`.agents/skills/testing/references/test-scope.md`).
 
@@ -238,7 +237,7 @@ Add completed items to "Refactoring Needed":
 ### Pattern 1: Async Timing Issues
 
 **Symptom**: Test passes sometimes, fails other times
-**Fix**: Use `wix-eventually` or proper async/await
+**Fix**: Use `eventually` or proper async/await
 
 ### Pattern 2: Test Order Dependencies
 

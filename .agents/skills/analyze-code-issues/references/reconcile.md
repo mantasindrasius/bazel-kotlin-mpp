@@ -12,7 +12,7 @@ existing record (7a–7e) comes **before** any file is written; one open file pe
 
 ```
 example/example-server/docs/code-issues/
-  crap-pdf-edit-service-apply-operations.md
+  crap-doc-edit-service-apply-operations.md
   missing-tests-subasset-processing-service.md
   oversized-file-pdf-fill-flow-service.md
   type-escapes-asset-mapper.md
@@ -62,9 +62,9 @@ So before writing any new file, search the record by each part of the identity i
 ```bash
 D=<group>/<package>/docs/code-issues
 grep -rl 'applyOperations' "$D"                       # by symbol, wherever it now lives
-grep -rl 'pdf-edit-service' "$D"                      # by file stem, ignoring the path
+grep -rl 'doc-edit-service' "$D"                      # by file stem, ignoring the path
 grep -rn 'Location:' "$D" | grep -i 'edit'            # by neighbourhood
-git log --follow --oneline -3 -- src/services/pdf-edit-service.ts   # was this file renamed?
+git log --follow --oneline -3 -- src/services/doc-edit-service.ts   # was this file renamed?
 ls <group>/<package>/docs/changesets/ | tail -5       # did a restructure land recently?
 ```
 

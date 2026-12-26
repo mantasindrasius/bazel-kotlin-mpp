@@ -157,7 +157,7 @@ Determine which product area the feature belongs to:
 
 - `example-editor` — Frontend PDF editing app
 - `example-server` — Backend PDF service
-- `pdf-processing` — Core PDF manipulation
+- `doc-processing` — Core PDF manipulation
 - `gotenberg-service` — Document conversion
 - `mcp-servers` — MCP server implementations
 - `infrastructure` — Logging, observability, BI
@@ -260,8 +260,8 @@ Initial discovery: docs/<area>/1-WIP/YYYY-MM-DD-feature-name-initial-discovery.m
 Workflow: <preset> — <k> rows; planning row ✅
 
 Affected packages:
-- @wix/package-1
-- @wix/package-2
+- @acme/package-1
+- @acme/package-2
 
 Acceptance tests planned:
 - test-name-1 (packages/package-1/tests/test-file.test.ts)
@@ -309,7 +309,7 @@ cd <worktree-path> && yarn install \
 - Never skip Step 2b — cross-check the deferred-work records (`<package-dir>/docs/todo/`,
   `<package-dir>/docs/code-issues/` and `<package-dir>/docs/deferred-answers/` for every package in
   scope, `docs/<area>/deferred-answers/` for the owning area, **plus** a repo-wide
-  `grep -rl -F '@wix/<your-package>' */*/docs/todo/` for items another package owns that name yours)
+  `grep -rl -F '@acme/<your-package>' */*/docs/todo/` for items another package owns that name yours)
   before writing the changeset, and give every relevant item a verdict in `## Prerequisites`,
   including the ones you decide not to fix. The rules live in `.agents/skills/deferred-work/`; the
   records do not

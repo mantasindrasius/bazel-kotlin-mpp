@@ -27,7 +27,7 @@ Wrap** (PR, Checks and threads, Approve, Land) that a node planned under the old
 carries, open or not. Those are not stages; a node whose rows up to Wrap are done is post-wrap and
 the table below reads it from GitHub. Being read-only, R2 only sets them aside, and a node whose PR body still
 carries one is **never `done`**: it is `F`, so its `[F]` runs `/fix-pr`, whose Step 0 makes an open
-legacy Stash publish and then deletes the rows (step contract, step 2 _Rows after Wrap_). The evidence then confirms it, and
+legacy plan-page publish and then deletes the rows (step contract, step 2 _Rows after Wrap_). The evidence then confirms it, and
 where the two disagree the evidence wins. **First row that matches wins:**
 
 | Evidence on the node                                                                                                                                                                                                                   | Status         | Starts at                                                                                                                                            |

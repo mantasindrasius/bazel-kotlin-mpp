@@ -5,7 +5,7 @@ Run this from step 2 of the step contract (`.agents/skills/pr-lifecycle/SKILL.md
 - **Rows after Wrap** (PR, Checks and threads, Approve, Land — planned before the rows ended at
   Wrap) are deleted with their TODOs, from the changeset or, after the wrap, from the PR body;
   the summary says so. A pre-review obligation one of them carried is `/fix-pr` Step 7's work;
-  an open `Stash:` ready publish is made before the row is deleted (`/fix-pr` Step 0).
+  an open `Plan page:` ready publish is made before the row is deleted (`/fix-pr` Step 0).
 - **A legacy changeset** (no `Behaviour`, no workflow table, progress kept in `## Scope`,
   milestones, acceptance tests, a `## TODO` or `## Final Checklist`) is **converted** first:
   - **The pair.** `Behaviour` follows from `Type` where only one fits (Feature → adds, Bug Fix →

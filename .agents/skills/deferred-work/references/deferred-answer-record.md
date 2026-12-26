@@ -38,7 +38,7 @@ file.
 **Kind:** Product | Technical
 **Source:** `docs/<area>/1-WIP/YYYY-MM-DD-<changeset>.md` (PR #NNNN, stack `#<slug>` node K/N)
 **Asked by:** `/green` row 3 — `[G]` n3, haiku · xhigh
-**Packages:** @wix/package-a, @wix/package-b ← Technical only
+**Packages:** @acme/package-a, @acme/package-b ← Technical only
 **Status:** Awaiting supervisor | Awaiting review
 **Decision:** c) sidecar file — supervisor's pick (refined)
 

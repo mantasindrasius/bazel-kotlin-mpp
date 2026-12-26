@@ -16,7 +16,7 @@ the verification that ran, the step 7.4 migration score (the PR body's `## Migra
 the changeset's `## Decisions & Trade-offs` and, under a migration plan, its `### Decisions` table
 (together the body's `## Decisions`), on a stack node the `## Inherited
 Dependencies` list (the `## Stack` block), and the step 7.6 table are read **before** the wrap
-deletes the changeset — and its `## Stash Tracker`, when it has one, for step 9's ready publish.
+deletes the changeset — and its `## Plan Page Tracker`, when it has one, for step 9's ready publish.
 
 **Carry the `[wf]` rows with their TODOs.** The wrap deletes the changeset, and its `[wf]` lines
 and the TODOs nested under them go with it. Close the Wrap row ✅ in their last copy and carry them
@@ -154,7 +154,7 @@ the profile's PR-title check (`.agents/profile/commands.md` § *PR readiness che
   gh api -X PATCH "repos/$repo/pulls/<N>" -f title="$title" --jq '"#\(.number) → \(.title)"'
 ```
 
-Use `gh api`, **not** `gh pr edit --title` (Projects-classic GraphQL fault in some Wix orgs).
+Use `gh api`, **not** `gh pr edit --title` (Projects-classic GraphQL fault in some GitHub organizations).
 
 Then push and take **this PR** to ready with `/pr`'s _Open ready_ procedure
 (`.agents/skills/pr/references/pr.md` § _Open ready_): the `check:unwrapped-wip` readiness gate, the push, and either
@@ -171,7 +171,7 @@ implemented. Wrapping adds no commit to any other
 branch, so no successor is left `⚠` by this step. Leave the worktree in place — `/fix-pr` runs in
 it.
 
-**A Stash-tracked change** then makes the ready publish from the `## Stash Tracker` captured in
+**A plan-page-tracked change** then makes the ready publish from the `## Plan Page Tracker` captured in
 step 8 (the profile's plan-source skill, `.agents/profile/tooling.md` § _Plan sources_): once `gh pr view <N> --json isDraft` is
 false, `PR #<N> · ready for review` next to the item, the reconcile, and the `--resolve` ids of the
 threads marked _addressed_ — in manual mode, the advice in the summary. It is part of opening the

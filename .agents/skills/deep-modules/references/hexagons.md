@@ -27,7 +27,7 @@ through its interface. Ports, adapters and test doubles:
   way. Extraction moves its directory into a package with a manifest, and its interface does not
   change.
 - **When a package is extracted into its own service,** the sub-hexagon becomes a hexagon of its
-  own, and the port between the two gets a remote adapter. Its in-process events become Greyhound
+  own, and the port between the two gets a remote adapter. Its in-process events become Kafka
   messages (`.agents/skills/deep-modules/references/domain-events.md` § _Events across processes_). The interface does not change; that is
   the test of a good boundary.
 

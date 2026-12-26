@@ -92,7 +92,7 @@ Rules:
   refuses a verdict until every tier the package declares has a current run. If a tier's script is
   genuinely absent, say so in the summary; do not invent an exemption.
 - **e2e included.** The e2e tier's coverage is source-mapped back to `src/*.ts` at runtime
-  (`common-testing/pdf-test-helpers/scripts/instrument-dist-coverage.mjs`), so it joins the other
+  (`common-testing/doc-test-helpers/scripts/instrument-dist-coverage.mjs`), so it joins the other
   tiers on the same keys. It needs the workspace packages built first — the tier's own script does
   that.
 - **Never ingest a red run.** A failing suite's coverage is a partial trace of a broken state.

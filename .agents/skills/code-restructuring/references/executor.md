@@ -39,7 +39,7 @@ commands; `restructure daemon ping --socket <path>` checks that it answers. A na
 not answer is an error — never fall back to in-process execution.
 
 **Python needs its environment built, and the package's `do:build` is what builds it.** The Python backend spawns
-a sidecar holding a rope project, in the venv `@wix/python-toolchain` provisions for this package —
+a sidecar holding a rope project, in the venv `python-toolchain` provisions for this package —
 `do:build` ends by importing rope, which is what syncs it. A run that reaches a `.py` file without it
 says so and names the command; nothing else in the plan is affected.
 

@@ -64,7 +64,7 @@ A test still red for that reason is blocked-on-n<j>, not a failure.
 ### Trunk-merge safety
 
 **When this PR merges alone:** production deploy/runtime and local dev workflows stay working
-(name the commands or surfaces checked — e.g. `yarn dev`, Falcon smoke). **Local dev data:** may
+(name the commands or surfaces checked — e.g. `yarn dev`, CI smoke). **Local dev data:** may
 break / require reset — <yes, what to reset | no>. **Production data:** <none | requires explicit
 approval — link to `## Decisions & Trade-offs` or the Step 1 note>.
 ```

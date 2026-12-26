@@ -14,5 +14,5 @@ Kotlin reference. This skill is that reference. Load both before writing the fir
 | [`.agents/profile/tooling.md`](../../profile/tooling.md) § _Kotlin tests under Bazel_ | what this repository can run today, and where a test lives |
 | [`testing/references/fluent-style.md`](../testing/references/fluent-style.md) | the contract: when the style applies and the 10-check score |
 
-This skill belongs to this repository; no pack or `aicm` install updates it. Repository rules go into the
+This skill belongs to this repository; nothing vendored updates it. Repository rules go into the
 profile, not into the reference.

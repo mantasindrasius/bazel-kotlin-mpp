@@ -12,8 +12,8 @@ If the profile names none, re-check by hand the same items this section lists.
 ```
 
 Everything is read on the PR's **current head SHA**: every check (required and optional — pending,
-failed and skipped are named), Codebot (its check at head, its summary written for head, open
-finding ids **and** unresolved Codebot threads — the summary can list none while a P1 thread is
+failed and skipped are named), the review bot (its check at head, its summary written for head, open
+finding ids **and** unresolved review bot threads — the summary can list none while a P1 thread is
 open), every other unresolved review thread, the review decision, `mergeable` and the merge state,
 draft and open state; commits behind base are reported. Exit 0 is `MERGEABLE`, 1 `BLOCKED`, 2 an
 error (the head moved mid-read — rerun). A `BLOCKED` verdict is the work queue, not a reason to

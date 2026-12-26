@@ -129,7 +129,7 @@ ad-hoc and already-wrapped paths above run it directly.
      planned branch the `## Verification` method's executed result. On the ad-hoc path `/pr` ran
      none: say so, and that the PR's CI checks are the verification.
    - On a planned branch: `## Decisions` — the changeset's `## Decisions & Trade-offs` and, under a
-     migration plan, its `### Decisions` table, both captured before the wrap. Codebot reads the body and the root `REVIEW.md` sends it here, so a decision the
+     migration plan, its `### Decisions` table, both captured before the wrap. The review bot reads the body and the root `REVIEW.md` sends it here, so a decision the
      body omits comes back as a finding.
    - On a planned branch: the `/pr-wrap` step 7.6 table with its decisions; `## Migration` with the
      step 7.4 score, under a migration plan; `## Deferred answers`, when the branch added any; and

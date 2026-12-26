@@ -28,7 +28,7 @@ Determine which product area the feature belongs to:
 
 - `example-editor` - Frontend PDF editing app
 - `example-server` - Backend PDF service
-- `pdf-processing` - Core PDF manipulation
+- `doc-processing` - Core PDF manipulation
 - `gotenberg-service` - Document conversion
 - `mcp-servers` - MCP server implementations
 - `infrastructure` - Logging, observability, BI

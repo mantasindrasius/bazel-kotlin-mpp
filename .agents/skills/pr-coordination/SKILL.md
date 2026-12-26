@@ -17,8 +17,7 @@ description: >-
 
 # pr-coordination — other PRs, and this PR's description
 
-> **Local skill.** Not part of a `qape-skills` pack: `qape-skills update` never touches this
-> directory. The vendored skills and commands that point here carry a one-line local edit, listed in
+> **Local skill.** The other skills and commands that point here carry a one-line edit, listed in
 > `.agents/profile/local-edits.md`.
 
 Several agents and developers work in this repository at once. A plan that ignores the PRs already

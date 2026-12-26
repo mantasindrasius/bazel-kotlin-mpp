@@ -30,7 +30,7 @@ fix(example-server): wire file access and report detections from prepare_file (#
 ```
 
 **Type and scope stay exactly the repo's existing conventional-commit form.** The scope is the
-package and nothing else, so anything that parses it — CI Police, changelog tooling, release notes —
+package and nothing else, so anything that parses it — CI checks, changelog tooling, release notes —
 sees what it has always seen. All stack metadata lives in one trailing group instead.
 
 **`<type>` follows the node's kind**, so the stack reads as the mix of work it actually is:
@@ -134,7 +134,7 @@ gh api -X PATCH "repos/$repo/pulls/<pr>" \
   -f title="feat(<pkg>): <unchanged subject> (#<slug> <K>/<N>)" --jq '"#\(.number) → \(.title)"'
 ```
 
-Use `gh api`, **not** `gh pr edit --title`: in some Wix orgs the latter fails with
+Use `gh api`, **not** `gh pr edit --title`: in some GitHub organizations the latter fails with
 _"Projects (classic) is being deprecated"_ — the same GraphQL fault that affects `gh pr edit --base`
 (`references/landing.md` § _Golden rules for landing_, rule 5).
 

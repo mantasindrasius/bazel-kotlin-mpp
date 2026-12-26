@@ -4,7 +4,7 @@ description: >-
   The Home Repo pattern (Matt Pocock, aihero.dev): this repo is the home — sessions start here and
   reach sibling repos on demand. `.worktrees/` is the landing zone where sibling repos are cloned
   (it is gitignored, so foreign checkouts never pollute the tree). Resolves a colloquial repo name
-  ("hotels") to its real slug (`wix-private/hotels`) by inference first — landing-zone checkout,
+  ("hotels") to its real slug (`<org>/hotels`) by inference first — landing-zone checkout,
   local clones, known-org guess — then falls back to GitHub search under the org. Use when the user
   names a repo casually, asks to open, clone or work in another repo, or says `/home-repo` to
   inventory what has landed and re-sync the pointer registry.
@@ -38,12 +38,12 @@ The known org comes from the profile's sibling-repos pointer, which names where 
 repository's siblings live; without it, search broadly instead of guessing. Extend it from registry
 entries and remotes you see; never hard-code an org list in this skill.
 
-**Step 5 — search under `wix-private` when inference was not successful:**
+**Step 5 — search under the org when inference was not successful:**
 
 ```bash
-gh search repos "<name>" --owner wix-private --json name,description,visibility,updatedAt
+gh search repos "<name>" --owner <org> --json name,description,visibility,updatedAt
 # if the search index is stale or empty:
-gh repo list wix-private --json name,description,updatedAt --limit 200 | <filter locally>
+gh repo list <org> --json name,description,updatedAt --limit 200 | <filter locally>
 ```
 
 Match on name first, then description. One unambiguous hit → use it. Several hits → present them
@@ -54,7 +54,7 @@ different org, and stop.
 ## 2. Land
 
 - Clone with the SSH protocol into `.worktrees/<name>`:
-  `git clone git@github.com:wix-private/<name>.git .worktrees/<name>`
+  `git clone git@github.com:<org>/<name>.git .worktrees/<name>`
 - If the directory name is taken by one of this repo's own worktrees, land as
   `.worktrees/<org>-<name>` and record **that** path in the registry.
 - An existing clone (Steps 2–3) is the landing: do not re-clone beside it. `git -C … fetch` when
@@ -73,7 +73,7 @@ in the root `AGENTS.md` if not already there:
 ```md
 ## Other Repos
 
-hotels (guest-facing app, wix-private): wix-private/hotels — lands at .worktrees/hotels
+hotels (guest-facing app, <org>): <org>/hotels — lands at .worktrees/hotels
 ```
 
 `<colloquial> (<what it is, owner>): <owner>/<slug> — lands at <path>`. The registry is a cache of
@@ -96,7 +96,7 @@ rotates, and never add a repo "for later" that no session has needed.
 ## Related
 
 **Skills**: the profile's sibling-repos pointer (`.agents/profile/layout.md` § _Sibling repos_) — the outbound direction: moving a
-project out of here into its own `wix-private` repo, whose clone this skill then lands;
+project out of here into its own repo in the org, whose clone this skill then lands;
 [`pr-stack`](../pr-stack/SKILL.md) — stacked-PR work, which the landed repo's own branch flow
 follows.
 **External**: [The Home Repo Pattern](https://www.aihero.dev/the-home-repo-pattern) — the source

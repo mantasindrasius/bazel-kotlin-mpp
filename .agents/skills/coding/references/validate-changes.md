@@ -113,8 +113,8 @@ Report per package: ✅ Pass · ⚠️ Warnings (changed code only) · ❌ Faile
 
 **Known build limitations** (not failures):
 
-- `@wix/example-icons`: requires `ARTIFACT_VERSION` and `SRC_MD5` env vars (set in CI)
-- `@wix/yoshi-flow-bm` packages: may require CI-specific configuration
+- `@acme/example-icons`: requires `ARTIFACT_VERSION` and `SRC_MD5` env vars (set in CI)
+- `@acme/web-app` packages: may require CI-specific configuration
 
 **If a build fails**: mark 🔴 Critical and block the PR until resolved.
 **Exception**: known CI-only builds — verify via type-check + tests instead.

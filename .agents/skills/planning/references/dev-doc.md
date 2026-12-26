@@ -112,7 +112,7 @@ High-level architecture description (1 paragraph ONLY, no diagrams, no details).
 
 ## Related Packages
 
-- [@wix/related-package](../related-package/README.md)
+- [@acme/related-package](../related-package/README.md)
 ```
 
 **What NOT to Include** (common violations):
@@ -233,7 +233,7 @@ only with content, a file left empty is deleted, and its link is kept in step.
 Documentation can reference other packages using relative markdown links:
 
 ```markdown
-This package depends on [@wix/example-parser](../../pdf-native-parser/docs/architecture.md) for parsing.
+This package depends on [@acme/example-parser](../../doc-parser/docs/architecture.md) for parsing.
 
 See [example-server integration](../../example-server/docs/integration.md#native-parser) for details.
 ```
@@ -353,7 +353,7 @@ append to a shared `changesets.md` — that file conflicts on every parallel wra
 
 **Date:** 2026-01-22
 **Type:** Bug Fix
-**Packages:** @wix/example-icons-server
+**Packages:** @acme/example-icons-server
 
 Fixed blurry PNG at small sizes, gradient stop-color not themed, background visible at 0% opacity.
 ```

@@ -30,7 +30,7 @@ Each procedure is also a command; the command only points here. The four that re
 | The implementation needs checking against its plan, with the stack rebase and deletion gates (`/validate-changes`)                    | `references/validate-changes.md`    |
 | The change needs a production-readiness scan: mocks, fallbacks, silent clamps, markers, dead code (`/validate-prod-ready`)            | `references/validate-prod-ready.md` |
 | The change needs clean-code metrics and a slop check (`/analyze-clean-code`)                                                          | `references/analyze-clean-code.md`  |
-| The diff needs the review Codebot would give it, fixed before review (`/review-bar`) — `/pr-wrap` step 5.5, `/fix-pr` on its fix diff | `references/review-bar.md`          |
+| The diff needs the review that the review bot would give it, fixed before review (`/review-bar`) — `/pr-wrap` step 5.5, `/fix-pr` on its fix diff | `references/review-bar.md`          |
 
 ## References
 

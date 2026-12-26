@@ -53,8 +53,8 @@ description:
 
 - Embedded into other applications
 - Provide reusable functionality
-- **Example**: `pdf-native-parser` is a WASM library for PDF parsing
-- **Example**: `@wix/pdf-processing` NPM package
+- **Example**: `doc-parser` is a WASM library for PDF parsing
+- **Example**: `@acme/doc-processing` NPM package
 
 #### 3. **Tools** (Developer Tools)
 
@@ -119,7 +119,7 @@ docs/<area>/
 │   ├── 1-WIP/
 │   └── *.md                 # API features (endpoints, integrations)
 │
-├── pdf-native-parser/       # 📚 TECHNICAL PRODUCT (Library): PDF Native Parser
+├── doc-parser/       # 📚 TECHNICAL PRODUCT (Library): PDF Native Parser
 │   ├── 1-OVERVIEW.md          # Title: "PDF Native Parser Library"
 │   ├── appendices/          # Parser specs, WASM details
 │   ├── 1-WIP/
@@ -324,7 +324,7 @@ Known technical limitations.
 
 ### Developer-Focused Template (Technical Products)
 
-Use this for: **example-api**, **pdf-native-parser**, **gotenberg-api**, **mcp-servers**, **infrastructure**.
+Use this for: **example-api**, **doc-parser**, **gotenberg-api**, **mcp-servers**, **infrastructure**.
 
 ```markdown
 # [Feature Name]

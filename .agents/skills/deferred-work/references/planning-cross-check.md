@@ -26,7 +26,7 @@ grep -rl 'Restructure:\*\* required' "$PKG/docs/code-issues/" 2>/dev/null | \
 # 2. Records OWNED BY ANOTHER PACKAGE that name this one — REQUIRED, not optional.
 #    A TODO lives under the package the work would land in, so a deferral that
 #    constrains yours can sit in a sibling's docs. Step 1 cannot see it.
-grep -rl -F '@wix/example-server' */*/docs/todo/ 2>/dev/null | \
+grep -rl -F '@acme/example-server' */*/docs/todo/ 2>/dev/null | \
   xargs grep -L 'Status:\*\* Resolved'
 
 # 3. Records against the files this change will edit, wherever they live
@@ -36,7 +36,7 @@ grep -rl -iE '(subasset|analyzer|pageNumber|<your-module>)' */*/docs/todo/ 2>/de
 # 4. Deferred answers still awaiting the developer's review — Technical in the package,
 #    Product in the owning area (deferred-answer-record.md)
 ls "$PKG/docs/deferred-answers/" docs/<area>/deferred-answers/ 2>/dev/null
-grep -rl -F '@wix/example-server' */*/docs/deferred-answers/ 2>/dev/null
+grep -rl -F '@acme/example-server' */*/docs/deferred-answers/ 2>/dev/null
 ```
 
 **An open deferred answer is a decision the developer has not seen yet.** Its verdict goes under

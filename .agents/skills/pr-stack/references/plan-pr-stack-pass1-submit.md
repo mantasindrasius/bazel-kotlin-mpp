@@ -57,7 +57,7 @@ layers are planned.
       -F body=@<planned-body-file> --jq '"#\(.number) → \(.title)"'
     ```
 
-    Use `gh api`, **not** `gh pr edit`: in some Wix orgs it fails with _"Projects (classic) is being
+    Use `gh api`, **not** `gh pr edit`: in some GitHub organizations it fails with _"Projects (classic) is being
     deprecated"_. Pass the body from a file (`-F body=@…`) so newlines and backticks survive. The
     body may say the PR is at its planning stage — the **title** may not.
 
@@ -165,7 +165,7 @@ Every planned PR is now a one-commit draft on GitHub. Before pass 2 touches any 
      -f title="<type>(<pkg>): <delivery> (#<slug> <K>/<N>)" --jq '"#\(.number) → \(.title)"'
    ```
 
-   Use `gh api`, not `gh pr edit --title` (Projects-classic GraphQL fault in some Wix orgs). A title
+   Use `gh api`, not `gh pr edit --title` (Projects-classic GraphQL fault in some GitHub organizations). A title
    left wrong becomes a commit message on `master` that nobody can correct afterwards.
 
    **3b. Open the stack's epic issue — the DAG's home (MANDATORY).** Every PR
@@ -214,9 +214,9 @@ Every planned PR is now a one-commit draft on GitHub. Before pass 2 touches any 
    **verification rung** alongside its title — that is what tells the reader which of these drafts
    will carry stubs and failing tests and which will carry a plan and a baseline. Then continue into
    pass 2.
-6. **Stash-planned stack only — one publish for the whole stack.** Every draft PR now has its
+6. **Plan-page stack only — one publish for the whole stack.** Every draft PR now has its
    number: put `PR #<N> · draft` next to every planned item in a **single** deploy
    the profile's plan-source skill's publish procedure (`.agents/profile/tooling.md` § _Plan sources_), or, in manual mode, put the complete list of marks in
    the pass-1 report under **Needs the developer**. Each node's commit 2 ticks its guardrail-row
-   Stash TODO with the deployment id. A refused deploy halts nothing in the plan: switch to manual,
-   say why in the report and in each `## Stash Tracker`.
+   plan-page TODO with the deployment id. A refused deploy halts nothing in the plan: switch to manual,
+   say why in the report and in each `## Plan Page Tracker`.

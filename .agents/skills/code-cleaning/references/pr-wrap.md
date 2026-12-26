@@ -25,11 +25,11 @@ TODOs from this catalogue; a small UI fix does not need production-readiness or 
   (0 — stack only) · changes validated against the plan (1) · file-length gate passed (4) ·
   target size measured, a sweep planned for a target over the limit (4.5) ·
   edges that are not flat checked, a sweep planned for each one left (4.6) · binary sizes measured (4.7) ·
-  Codebot-bar self-review (5.5) · final validation (6 — only when steps 1–5.5 changed code) ·
+  Review-bar self-review (5.5) · final validation (6 — only when steps 1–5.5 changed code) ·
   lint, type-check and tests green (7) ·
   migration scored (7.4 — with a `**Migration**` header line, or a plan-file edit) ·
   prerequisites reconciled (7.5 — only with `## Prerequisites`) · every TODO row decided (7.6b) ·
-  `REVIEW.md`, `RISK.md` and `.codebot/config.json` reviewed (7.7) ·
+  `REVIEW.md`, `RISK.md` and `.review-bot/config.json` reviewed (7.7) ·
   docs wrapped, rows and TODOs carried into the wrap commit and PR body (8) · stack readiness gate
   passed (9 — stack only)
 
@@ -111,7 +111,7 @@ lists it), the rules below apply on top of the steps.
 Run the steps in numeric order. This file holds steps 0–3 and 5–7. Step 4 is in
 `.agents/skills/code-cleaning/references/pr-wrap-file-length.md`, steps 7.4–7.6 in
 `.agents/skills/code-cleaning/references/pr-wrap-reconcile.md`, step 7.7 in
-`.agents/skills/code-cleaning/references/pr-wrap-codebot-policy.md`, and steps 8–10 (with the title
+`.agents/skills/code-cleaning/references/pr-wrap-review-bot-policy.md`, and steps 8–10 (with the title
 correction and the readiness check 9.5) in
 `.agents/skills/code-cleaning/references/pr-wrap-docs-and-ready.md`.
 
@@ -210,11 +210,11 @@ record, not into a step-5 fix.
 **On a stack branch: do not apply a cleanup that deletes predecessor-owned files, inherited stubs,
 or any path this PR does not own.** Those are not dead code; they belong to another PR.
 
-### 5.5 Codebot Bar Self-Review → Fix
+### 5.5 Review Bar Self-Review → Fix
 
 Run `.agents/skills/coding/references/review-bar.md` on this PR's diff → fix every hit in code
 before step 6, Minor (P2) included; record instead only what the PR must not fix, where `REVIEW.md`
-tells Codebot to look. Skip only a diff with no production code, test, skill or doc change.
+tells the review bot to look. Skip only a diff with no production code, test, skill or doc change.
 
 ### 6. Final Validation
 
@@ -258,13 +258,13 @@ endpoint, tool or RPC name (`exec <runner> <files…>`). Name the selection in t
 | 3    | /validate-prod-ready → code-cleaning                                      | ✅ / ➖ not planned                                                                                                                  |
 | 4    | file length gate → code-restructuring                                     | ✅ / 🔴 N files over the limit (split)                                                                                               |
 | 5    | /analyze-clean-code → code-cleaning                                       | ✅ / ➖ not planned                                                                                                                  |
-| 5.5  | Codebot-bar self-review (`review-bar.md`) → fix                           | ✅ N hits fixed · M recorded / no hits                                                                                               |
+| 5.5  | Review-bar self-review (`review-bar.md`) → fix                           | ✅ N hits fixed · M recorded / no hits                                                                                               |
 | 6    | /validate-changes (final)                                                 | ✅                                                                                                                                   |
 | 7    | lint:fix + type-check                                                     | ✅                                                                                                                                   |
 | 7.4  | migration score (`#<name>`)                                               | advance: ⬆️ Advanced <step> / ➖ Held / ⚠️ Missed → TODO · hold: ✅ Compliant · ✅ Compliant (plan-file edit) · ➖ no migration plan |
 | 7.5  | reconcile deferred-work prerequisites                                     | ✅                                                                                                                                   |
 | 7.6  | code issues solved in place; TODO rows decided                            | ✅ empty / ⚠️ N open (decisions below)                                                                                               |
-| 7.7  | Review `REVIEW.md`, `RISK.md`, `.codebot/config.json`                     | ✅ current / ✏️ N entries updated                                                                                                    |
+| 7.7  | Review `REVIEW.md`, `RISK.md`, `.review-bot/config.json`                     | ✅ current / ✏️ N entries updated                                                                                                    |
 | 8    | /wrap-context-docs + `[wf]` rows carried                                  | ✅                                                                                                                                   |
 | 9    | stack: readiness gate → title corrected → PR opened ready / `gh pr ready` | ✅ #<N>                                                                                                                              |
 
@@ -286,7 +286,7 @@ endpoint, tool or RPC name (`exec <runner> <files…>`). Name the selection in t
 - Unresolved TODOs and code issues this PR added — the step 7.6 table with its decisions
   _(If empty: "This PR added no open TODOs or code issues.")_
 - Cleanups applied (steps 1–3, 5), Minor included
-- Codebot-bar hits recorded instead of fixed (step 5.5), each with where it is recorded
+- Review-bar hits recorded instead of fixed (step 5.5), each with where it is recorded
 - Files split (step 4), with module layout and before → after line counts
 ```
 

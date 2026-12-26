@@ -1,6 +1,6 @@
 ---
 name: analyze-code-issues
-description: Run tool-backed code issue analysis before restructuring — CRAP scoring, coverage gaps, git hot-files, type-escape density, and dead-code vs missing-tests classification via @wix/code-analysis, for TypeScript, Rust and Python. Reads the package's existing `<package-dir>/docs/code-issues/` record first and reconciles every finding against it — updating, renaming a moved issue, recording a regression, deleting the record of what is genuinely fixed — so re-analysis never duplicates. Use when planning a restructure, choosing refactor targets, re-measuring a package already analyzed, or when the user asks how to run CRAP analysis, find high-risk untested code, detect unused code, or measure how much `any` / `Any` a package carries.
+description: Run tool-backed code issue analysis before restructuring — CRAP scoring, coverage gaps, git hot-files, type-escape density, and dead-code vs missing-tests classification via code-analysis, for TypeScript, Rust and Python. Reads the package's existing `<package-dir>/docs/code-issues/` record first and reconciles every finding against it — updating, renaming a moved issue, recording a regression, deleting the record of what is genuinely fixed — so re-analysis never duplicates. Use when planning a restructure, choosing refactor targets, re-measuring a package already analyzed, or when the user asks how to run CRAP analysis, find high-risk untested code, detect unused code, or measure how much `any` / `Any` a package carries.
 ---
 
 # Analyze Code Issues

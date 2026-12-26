@@ -203,7 +203,7 @@ gh api -X PATCH "repos/$repo/pulls/<pr>" \
   -f title="<type>(<pkg>): <unchanged subject> (#<slug> <K>/<newN>)" --jq '"#\(.number) → \(.title)"'
 ```
 
-Use `gh api`, not `gh pr edit --title` (Projects-classic GraphQL fault in some Wix orgs).
+Use `gh api`, not `gh pr edit --title` (Projects-classic GraphQL fault in some GitHub organizations).
 **Skip merged PRs** — their titles are already commits on `master`, and editing the PR page only
 suggests history was corrected when it was not.
 

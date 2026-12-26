@@ -116,11 +116,11 @@ to fluent; its neighbours stay as they are.
 User: "The PDF viewer crashes when loading pages with special characters"
 
 Assistant (clarifying):
-- Which package/component is affected? (e.g., @wix/example)
+- Which package/component is affected? (e.g., @acme/example)
 - What specific characters cause the crash? (e.g., emoji, unicode, Chinese characters)
 - Does it happen during initial load or when navigating between pages?
 
-User: "It's in @wix/example, happens with emoji in page text, crashes on initial load"
+User: "It's in @acme/example, happens with emoji in page text, crashes on initial load"
 
 Assistant (actions):
 1. Searches for existing test suite: finds PDFViewer.test.ts
