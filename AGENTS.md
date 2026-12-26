@@ -1,26 +1,38 @@
 # bazel-kotlin-mpp
 
-Bazel rules for Kotlin Multiplatform (`rules_kotlin_mpp`). `README.md` says what is implemented.
+Bazel rules for Kotlin Multiplatform (`rules_kotlin_mpp`), written in Starlark with Bzlmod. `README.md` says what is
+implemented.
 
-## Agent skills and commands
+## Layout
 
-- Skills: `.agents/skills/<name>/SKILL.md` (canonical; `.claude/skills` links here).
-- Commands: `.agents/commands/<name>.md` (`.claude/commands` links here).
-- Profile: `.agents/profile/{commands,layout,tooling}.md` holds this repository's own facts. Skills read
-  their commands and paths from it.
+- `kotlin_mpp/` — the public API: `defs.bzl` (rules) and `extensions.bzl` (the module extension).
+- `kotlin_mpp/private/` — the rule implementations, providers and compiler wrappers.
+- `examples/` — example targets that also serve as the tests.
+- `.agents/skills/` — agent skills; `.claude/skills` links here.
 
-The skills and commands are copied unmodified from `mantasindrasius/tinker-studio` at commit `740b710c`.
-`fluent-tests-kotlin` is this repository's own.
-`.agents/profile/local-edits.md` is that repository's record of its edits to the upstream packs.
+## Checks
 
-Some skill steps name things that exist only in tinker-studio. Here, skip these steps and say so in the report:
+CI (`.github/workflows/ci.yml`) runs these on every pull request that is not a draft. Run them before you push:
 
-- `docs/architecture/flat-dependencies.md` and everything under `tools/flat-dependencies/`: the target-size,
-  flat-edge and binary-size steps.
-- `docs/build.md`: use `README.md` and `.agents/profile/commands.md`.
-- `crates/…` paths and Rust rules, including the `fluent-tests-rust` skill.
+- `bazel run //:buildifier.check` — `bazel run //:buildifier` fixes formatting.
+- `bazel build //...`
+- `bazel test //...`
+
+After a change to `MODULE.bazel` or a module extension, run `bazel mod deps` and commit `MODULE.bazel.lock`. CI fails
+when it is out of date.
+
+## Kotlin tests
+
+Use the `fluent-tests-kotlin` skill. The rules have no test support yet, so not all of it applies:
+
+- `kotlin.test`, JUnit and `kotlinx-coroutines-test` are not wired in. A test is a `kt_mpp_library` with
+  `testonly = True` and `platforms = ["jvm"]`, run by a `java_test` with `use_testrunner = False`
+  (`examples/greeting/BUILD.bazel`).
+- Until that changes, a test file is a `main()` that throws on failure. Keep one behaviour per target, and assert with
+  `check(actual == expected) { "…$actual" }`.
+- No test runs on JS. Check a change that affects JS by running the linked example with `node` (`README.md`).
 
 ## Worktrees
 
-Remove a git worktree with `tools/worktrees/remove.sh <worktree>`: it also deletes that worktree's Bazel output
-base, which `git worktree remove` leaves behind.
+Remove a git worktree with `tools/worktrees/remove.sh <worktree>`: it also deletes that worktree's Bazel output base,
+which `git worktree remove` leaves behind.

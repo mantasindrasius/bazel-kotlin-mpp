@@ -5,7 +5,7 @@
 #   tools/worktrees/remove.sh --output-base-only <worktree>   only the output base: the worktree stays
 #
 # Bazel keeps one output base for each workspace path, outside the worktree, and nothing else deletes
-# it when the worktree goes (docs/build.md, Sharing build outputs between checkouts). In order:
+# it when the worktree goes. In order:
 #
 #   1. `bazel info output_base` in the worktree. It comes first because it starts a server when none
 #      runs, and the next step stops that server again.

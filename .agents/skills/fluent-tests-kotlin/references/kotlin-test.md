@@ -298,8 +298,7 @@ class EmailValidationTest {
 ```
 
 - Never loop over cases in a test body: the first failure hides the rest.
-- A test in JVM sources that already runs on JUnit Jupiter may use `@ParameterizedTest`. See
-  [`fluent-tests/references/java/jupiter.md`](../../fluent-tests/references/java/jupiter.md).
+- A test in JVM sources that already runs on JUnit Jupiter may use `@ParameterizedTest`.
 - When cases lead to different outcomes, they are different behaviours. Write separate tests.
 
 ## Coroutines: `runTest`, Never a Sleep
