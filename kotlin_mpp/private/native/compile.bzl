@@ -154,7 +154,11 @@ def generate_cinterop(ctx, headers, compilation_context, static_libraries, linko
     # The filter keeps declarations of included headers, such as the C library's, out of the bindings.
     definition = ctx.actions.declare_file(ctx.label.name + ".def")
     paths = " ".join([h.path for h in headers])
-    ctx.actions.write(definition, "headers = {0}\nheaderFilter = {0}\npackage = {1}\n".format(paths, ctx.attr.package_name))
+    lines = ["headers = " + paths, "headerFilter = " + paths, "package = " + ctx.attr.package_name]
+    if linkopts:
+        # cinterop ignores linker flags on its command line.
+        lines.append("linkerOpts = " + " ".join(linkopts))
+    ctx.actions.write(definition, "\n".join(lines) + "\n")
 
     # cinterop reads no parameter files.
     args = ctx.actions.args()
@@ -175,7 +179,6 @@ def generate_cinterop(ctx, headers, compilation_context, static_libraries, linko
         args.add("-staticLibrary", library.basename)
     if static_libraries:
         args.add("-libraryPath", static_libraries[0].dirname)
-    args.add_all(linkopts, before_each = "-linker-option")
 
     _run(
         ctx,
