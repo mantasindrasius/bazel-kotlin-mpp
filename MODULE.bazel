@@ -5,8 +5,9 @@ module(
     version = "0.0.0",
 )
 
+bazel_dep(name = "apple_support", version = "2.14.0")
 bazel_dep(name = "platforms", version = "1.1.0")
-bazel_dep(name = "rules_cc", version = "0.2.28")
+bazel_dep(name = "rules_cc", version = "0.2.30")
 bazel_dep(name = "rules_java", version = "9.9.0")
 
 bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.2", dev_dependency = True)
@@ -54,6 +55,8 @@ example_klibs.native_klib(
     sha256 = {
         "android_arm64": "3a4c528db578166eb07598bbd90f5edf2bf4506fc248034d71dff9a06ff85a67",
         "android_x64": "7880e97d27c4b6c3ff2d657168049ddf5c3a2c02ed758798c25afbc119f47419",
+        "ios_arm64": "d1e10e4afebdecb13fddf38fae5f59dac70bcb4b32faf55506e3f763bfd2ab05",
+        "ios_simulator_arm64": "f1dbdfbf0c115f899a097d56bfa76e48ea4ae6e3a10e733399b8a73f5597bbf7",
         "linux_arm32_hfp": "96834f3171076fe4b488e329ab57f85d9487522f0ae1a0c6e010e8acdafbc251",
         "linux_arm64": "ab97efd155bd4ef9c394f6d150f304c78313a877b11583344c78594c959b931b",
         "linux_x64": "c7b187351665fb2bf6aa955e3ddb0e8dbea6f63ceebc2fac552056354f013900",

@@ -47,6 +47,8 @@ KONAN_TARGETS = {
     "android_arm64": ["@platforms//os:android", "@platforms//cpu:aarch64"],
     "android_x64": ["@platforms//os:android", "@platforms//cpu:x86_64"],
     "android_x86": ["@platforms//os:android", "@platforms//cpu:x86_32"],
+    "ios_arm64": ["@platforms//os:ios", "@platforms//cpu:aarch64", "@apple_support//constraints:device"],
+    "ios_simulator_arm64": ["@platforms//os:ios", "@platforms//cpu:aarch64", "@apple_support//constraints:simulator"],
     "linux_arm32_hfp": ["@platforms//os:linux", "@platforms//cpu:armv7"],
     "linux_arm64": ["@platforms//os:linux", "@platforms//cpu:aarch64"],
     "linux_x64": ["@platforms//os:linux", "@platforms//cpu:x86_64"],
@@ -69,7 +71,7 @@ def _dist(platform, sha256, ext = ".tar.gz"):
         url = _RELEASE + "kotlin-native-prebuilt-{version}-%s%s" % (platform, ext),
     )
 
-def _host(name, dist, links, deps = [], emulators = {}, android_sysroot = "android_sysroot"):
+def _host(name, dist, links, deps = [], emulators = {}, simulators = [], android_sysroot = "android_sysroot"):
     """Describes a build machine.
 
     Args:
@@ -78,6 +80,7 @@ def _host(name, dist, links, deps = [], emulators = {}, android_sysroot = "andro
         links: for each target that this host can link programs for, the extra archives needed.
         deps: archives needed for every target, besides LLVM, libffi and LLDB.
         emulators: for each target that needs one to run here: its archive, the file in it, and the sysroot's path.
+        simulators: the targets whose programs run in a simulator of Xcode.
         android_sysroot: the archive with Android's system libraries. Every host links for Android.
     """
     common = [tool + "_" + name for tool in ["libffi", "lldb", "llvm"]] + deps
@@ -87,6 +90,7 @@ def _host(name, dist, links, deps = [], emulators = {}, android_sysroot = "andro
         dist = dist,
         emulators = emulators,
         links = {target: common + extra for target, extra in links.items()},
+        simulators = simulators,
     )
 
 # JetBrains publishes the compiler for these machines only. Each compiles libraries for every target. Linking for an
@@ -116,12 +120,15 @@ KONAN_HOSTS = {
         "macos_arm64",
         dist = _dist("macos-aarch64", "70c5e9fd067b3f687ab9f176842b353972cbd675945cf2ed4a1f298c21112d19"),
         links = {
+            "ios_arm64": [],
+            "ios_simulator_arm64": [],
             "linux_arm32_hfp": ["gcc_linux_arm32_hfp"],
             "linux_arm64": ["gcc_linux_arm64"],
             "linux_x64": ["gcc_linux_x64"],
             "macos_arm64": [],
             "mingw_x64": ["mingw_x64"],
         },
+        simulators = ["ios_simulator_arm64"],
     ),
     "mingw_x64": _host(
         "mingw_x64",

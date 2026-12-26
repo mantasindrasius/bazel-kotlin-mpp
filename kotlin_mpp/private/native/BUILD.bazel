@@ -5,6 +5,7 @@ exports_files(
     [
         "dep.BUILD.bazel",
         "dist.BUILD.bazel",
+        "run_in_simulator.sh",
         "test_launcher.bat.tpl",
         "test_launcher.sh.tpl",
     ],

@@ -63,6 +63,7 @@ jobs:
             os: macos-26
             # bazel_cc_hermetic has compilers for this host too, so C++ and Rust are cross-compiled as well.
             build: >-
+              //examples/ios:greeter_device //examples/ios:greeter_simulator
               //examples/cinterop:app_linux_arm64 //examples/cinterop:app_linux_x64 //examples/cinterop:app_mingw_x64
               //examples/rust:app_linux_arm64 //examples/rust:app_linux_x64 //examples/rust:app_mingw_x64
               //examples/ctor:app_cc_linux_x64 //examples/ctor:app_cc_mingw_x64
@@ -95,6 +96,14 @@ jobs:
       - name: Test on this machine
         if: ${{ !cancelled() }}
         run: bazel test --config=ci //examples/native:system_test
+
+      - name: Test in the iOS simulator
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        run: bazel test --config=ci //examples/ios:greeter_test
+
+      - name: Call Kotlin from Swift in the iOS simulator
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        run: examples/ios/run_swift.sh
 
       # The C++ compiler of Xcode builds the library, as in a workspace without toolchains of its own.
       - name: Test C and Rust interop on this machine
