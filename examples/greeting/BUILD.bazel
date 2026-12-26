@@ -1,0 +1,42 @@
+load("@rules_java//java:defs.bzl", "java_binary", "java_test")
+load("//kotlin_mpp:defs.bzl", "kt_mpp_js_binary", "kt_mpp_library")
+
+kt_mpp_library(
+    name = "greeting",
+    common_srcs = ["common/Greeting.kt"],
+    js_srcs = ["js/Platform.kt"],
+    jvm_srcs = ["jvm/Platform.kt"],
+)
+
+kt_mpp_library(
+    name = "app",
+    common_srcs = ["common/Main.kt"],
+    deps = [":greeting"],
+)
+
+java_binary(
+    name = "app_jvm",
+    main_class = "example.MainKt",
+    runtime_deps = [":app"],
+)
+
+kt_mpp_js_binary(
+    name = "app_js",
+    library = ":app",
+)
+
+kt_mpp_library(
+    name = "greeting_test_lib",
+    testonly = True,
+    jvm_srcs = ["jvm/GreetingTest.kt"],
+    platforms = ["jvm"],
+    deps = [":greeting"],
+)
+
+java_test(
+    name = "greeting_test",
+    size = "small",
+    main_class = "example.GreetingTestKt",
+    use_testrunner = False,
+    runtime_deps = [":greeting_test_lib"],
+)

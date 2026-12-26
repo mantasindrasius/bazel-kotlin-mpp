@@ -1,0 +1,17 @@
+load("@rules_java//java:defs.bzl", "java_binary")
+
+exports_files(["kotlinc.BUILD.bazel"])
+
+java_binary(
+    name = "kotlinc_jvm",
+    main_class = "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+    visibility = ["//visibility:public"],
+    runtime_deps = ["@kotlin_mpp_compiler//:compiler"],
+)
+
+java_binary(
+    name = "kotlinc_js",
+    main_class = "org.jetbrains.kotlin.cli.js.K2JSCompiler",
+    visibility = ["//visibility:public"],
+    runtime_deps = ["@kotlin_mpp_compiler//:compiler"],
+)

@@ -1,0 +1,16 @@
+---
+description: /plan-pr-stack with an implementation pipeline bolted onto pass 2 - as soon as a node's planning rows are closed and its green-wave needs are met, give it an ephemeral worktree and run that node's changeset [wf] rows in order (what /yolo does for one branch), each stage in its own subagent sized to the node, then #skipreview, and remove the worktree when the PR is green. A final **sweep node** is planned at the tail once the pipelines drain: it solves every code issue the stack added and every TODO it can, and the TODOs still open halt the stack for the developer's decision. Planning opens with one interview (requirements, kinds, decomposition, and every later question it can foresee); once the developer accepts its answers the run is under #yolo - no further question, each one recorded as a deferred answer, a stage's question relayed to the orchestrator, which answers or refines it. Pointed at a stack that is already partly done, it **resumes**: each node's stage is its next [wf] row, checked against git, GitHub and CI. With automerge in the request (merge intent) each node lands through merge-async as soon as it is green and its predecessors have merged; without it the stack lands through /merge-pr-stack. Every subagent is started with an explicit model **and** effort taken from the changeset's complexity score, and the orchestrator tells the user which and why before each one starts
+---
+
+> **PR streak** — when this stack is one unit of a streak (one-off PRs and several stacks as one effort, nodes numbered across the streak, each stack lettered `a`, `b`, …), run `/yolo-pr-streak` instead; it runs this procedure over every unit of the streak. See `.agents/skills/pr-streak/SKILL.md` (local edit — `.agents/profile/local-edits.md`).
+
+Run the `/yolo-pr-stack` procedure. Load `.agents/skills/pr-stack/SKILL.md` first, then run `.agents/commands/plan-pr-stack.md` end to end with this pipeline added. The sections below are all in `.agents/skills/pr-stack/references/`; the section map is `.agents/skills/pr-stack/references/yolo-overview.md` § _Section map_:
+
+1. `.agents/skills/pr-stack/references/yolo-overview.md` § _YOLO PR Stack_, § _What stays interactive_, § _Questions from a stage_
+2. `.agents/skills/pr-stack/references/yolo-resume.md` § _Resume mode_, § _Step R1_, § _Step R2_, § _Step R3_
+3. `.agents/skills/pr-stack/references/yolo-sizing.md` § _Sizing every subagent_, § _Announce the choice_
+4. `.agents/skills/pr-stack/references/yolo-pipeline-dispatch.md` § _Hooks into pass 2_, § _Dispatch_, § _Ledger_
+5. `.agents/skills/pr-stack/references/yolo-pipeline-stages.md` § _The pipeline, per ready node_, § _0 — Ephemeral worktree_, § _Binding a subagent to the worktree_, § _Stage G_, § _Stage W_, § _Stage F_, § _3 — Green: remove the worktree_
+6. `.agents/skills/pr-stack/references/yolo-cursor-offload.md` § _Models on Cursor_, § _Cursor agent offload_
+7. `.agents/skills/pr-stack/references/yolo-completion.md` § _The completion gate, with pipelines running_, then `.agents/skills/pr-stack/references/yolo-sweep.md` § _The sweep node_, then `.agents/skills/pr-stack/references/yolo-completion.md` § _Landing_, § _What invoking /yolo-pr-stack decides_
+8. `.agents/skills/pr-stack/references/yolo-reports.md` § _Subagent report format_, § _Final report_, § _Rules_

@@ -1,0 +1,14 @@
+"""Bazel rules for Kotlin Multiplatform."""
+
+module(
+    name = "rules_kotlin_mpp",
+    version = "0.0.0",
+)
+
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "rules_java", version = "9.9.0")
+
+bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.2", dev_dependency = True)
+
+kotlin_mpp = use_extension("//kotlin_mpp:extensions.bzl", "kotlin_mpp")
+use_repo(kotlin_mpp, "kotlin_mpp_compiler")

@@ -1,0 +1,26 @@
+load("@rules_java//java:defs.bzl", "java_import")
+
+package(default_visibility = ["//visibility:public"])
+
+# kotlin-compiler.jar, the sibling jars named in its manifest Class-Path, and the daemon and script jars.
+java_import(
+    name = "compiler",
+    jars = [
+        "lib/kotlin-compiler.jar",
+        "lib/kotlin-daemon-client.jar",
+        "lib/kotlin-reflect.jar",
+        "lib/kotlin-script-runtime.jar",
+        "lib/kotlin-stdlib.jar",
+        "lib/kotlinx-coroutines-core-jvm.jar",
+    ] + glob(["lib/annotations-*.jar"]),
+)
+
+java_import(
+    name = "stdlib_jvm",
+    jars = ["lib/kotlin-stdlib.jar"],
+)
+
+filegroup(
+    name = "stdlib_js",
+    srcs = ["lib/kotlin-stdlib-js.klib"],
+)
