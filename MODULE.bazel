@@ -52,6 +52,8 @@ example_klibs.native_klib(
     name = "kotlinx_io_bytestring",
     artifact = "org.jetbrains.kotlinx:kotlinx-io-bytestring:0.9.3",
     sha256 = {
+        "android_arm64": "3a4c528db578166eb07598bbd90f5edf2bf4506fc248034d71dff9a06ff85a67",
+        "android_x64": "7880e97d27c4b6c3ff2d657168049ddf5c3a2c02ed758798c25afbc119f47419",
         "linux_arm32_hfp": "96834f3171076fe4b488e329ab57f85d9487522f0ae1a0c6e010e8acdafbc251",
         "linux_arm64": "ab97efd155bd4ef9c394f6d150f304c78313a877b11583344c78594c959b931b",
         "linux_x64": "c7b187351665fb2bf6aa955e3ddb0e8dbea6f63ceebc2fac552056354f013900",
