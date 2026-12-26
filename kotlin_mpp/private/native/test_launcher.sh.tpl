@@ -4,4 +4,5 @@ set -euo pipefail
 
 args=()
 [[ -z "${TESTBRIDGE_TEST_ONLY:-}" ]] || args+=("--ktest_filter=$TESTBRIDGE_TEST_ONLY")
-%{command} "${args[@]}" "$@"
+# The Bash of macOS calls an empty array unset.
+%{command} ${args[@]+"${args[@]}"} "$@"

@@ -1,32 +1,40 @@
 """The Kotlin/Native compile and link actions."""
 
+load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("//kotlin_mpp/private:common.bzl", "add_sources", "module_name", "new_args")
 load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo")
 
 NATIVE_TOOLCHAIN_TYPE = str(Label("//kotlin_mpp/toolchains:native_toolchain_type"))
 
-KONANC_ATTR = {
-    "_konanc": attr.label(
-        allow_single_file = True,
+KONAN_LAUNCHER_ATTR = {
+    "_konan_launcher": attr.label(
         cfg = "exec",
-        default = "//kotlin_mpp/private/native:konanc.sh",
-        executable = True,
+        default = "//kotlin_mpp/private/native:konan_launcher",
+        providers = [JavaInfo],
     ),
 }
 
 def _run(ctx, toolchain, args, inputs, output, link, mnemonic, message, tool = "konanc"):
+    launcher = ctx.attr._konan_launcher[JavaInfo].transitive_runtime_jars
+    compiler = toolchain.konan_home + "/konan/lib/kotlin-native-compiler-embeddable.jar"
+
+    # The same JVM options as run_konan of the distribution.
     wrapper = ctx.actions.args()
+    wrapper.add_all(["-ea", "-Xmx3G", "-XX:TieredStopAtLevel=1", "-Dfile.encoding=UTF-8"])
+    wrapper.add("-cp")
+    wrapper.add_joined([compiler] + launcher.to_list(), join_with = ctx.configuration.host_path_separator)
+    wrapper.add("KonanLauncher")
     wrapper.add(tool)
-    wrapper.add(toolchain.java)
     wrapper.add(toolchain.konan_home)
     if link:
         wrapper.add_all(["%s=%s" % item for item in toolchain.link_dirs.items()])
     wrapper.add("--")
     ctx.actions.run(
-        executable = ctx.executable._konanc,
+        executable = toolchain.java,
         arguments = [wrapper, args],
-        inputs = depset(transitive = [inputs, toolchain.compile_files] + ([toolchain.link_files] if link else [])),
+        inputs = depset(transitive = [inputs, launcher, toolchain.compile_files] + ([toolchain.link_files] if link else [])),
         outputs = [output],
+        env = {"LIBCLANG_DISABLE_CRASH_RECOVERY": "1"},
         mnemonic = mnemonic,
         progress_message = message,
         toolchain = NATIVE_TOOLCHAIN_TYPE,

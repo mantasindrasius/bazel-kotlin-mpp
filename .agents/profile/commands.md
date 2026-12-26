@@ -42,7 +42,7 @@ None — the repository has no shape check.
 
 ## PR readiness checks
 
-CI (`.github/workflows/ci.yml`, the check **Lint and test**) runs these on every pull request that is not a
+CI (`.github/workflows/ci.yml`, the check **Lint and test**) runs these on Linux on every pull request that is not a
 draft; run them locally before pushing. All must pass:
 
 - `bazel run //:buildifier.check`
