@@ -1,15 +1,19 @@
+@file:OptIn(kotlin.experimental.ExperimentalNativeApi::class)
+
 package example.system
 
+import kotlin.native.OsFamily
+import kotlin.native.Platform
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SystemInfoTest {
     @Test
-    fun `joins paths with a slash on Linux`() {
+    fun `separates paths as the target OS does`() {
         // When
         val separator = pathSeparator()
 
         // Then
-        assertEquals('/', separator)
+        assertEquals(if (Platform.osFamily == OsFamily.WINDOWS) '\\' else '/', separator)
     }
 }
