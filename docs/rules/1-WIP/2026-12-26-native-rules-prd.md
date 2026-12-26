@@ -12,5 +12,5 @@
 - R4: `kt_mpp_library` compiles `expect`/`actual` code for Native.
 - R5: compile and link actions use no network.
 
-**Out of scope here:** C interop, transitive library lookup, shared options and plugins, Mac hosts (the later PRs of
-this stack).
+**Out of scope here:** C interop (the next PR of this stack), transitive library lookup, shared options and plugins, Mac
+hosts.

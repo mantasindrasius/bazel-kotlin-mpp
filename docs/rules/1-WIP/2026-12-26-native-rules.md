@@ -42,7 +42,7 @@ Adds the `kt_native_*` rules, one registered toolchain for each target, target p
 
 ## Stack Context
 
-**Stack**: Kotlin/Native · slug **`#kotlin-native`** — this PR is **1 of 5** · #pending
+**Stack**: Kotlin/Native · slug **`#kotlin-native`** — this PR is **1 of 2** · [#5](https://github.com/mantasindrasius/bazel-kotlin-mpp/pull/5)
 **Branch**: `pr-1-kotlin-native` · **Base**: `master`
 **Epic**: none (`.agents/profile/tooling.md` § _Stack epic_)
 **Successor**: `pr-2-kotlin-native`
@@ -56,9 +56,9 @@ Adds the `kt_native_*` rules, one registered toolchain for each target, target p
 
 ### Green wave
 
-**Wave:** 1 of 2 · **Node:** n1 · **Concurrent with:** none · **Blocks:** n2, n3, n4, n5 (each builds on the rules)
+**Wave:** 1 of 2 · **Node:** n1 · **Concurrent with:** none · **Blocks:** n2 (C interop builds on the rules)
 
-    n1 → n2, n3, n4, n5
+    n1 → n2
 
 ### Greenable independently?
 
