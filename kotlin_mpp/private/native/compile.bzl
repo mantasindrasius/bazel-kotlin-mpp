@@ -14,8 +14,9 @@ KONANC_ATTR = {
     ),
 }
 
-def _run(ctx, toolchain, args, inputs, output, link, mnemonic, message):
+def _run(ctx, toolchain, args, inputs, output, link, mnemonic, message, tool = "konanc"):
     wrapper = ctx.actions.args()
+    wrapper.add(tool)
     wrapper.add(toolchain.java)
     wrapper.add(toolchain.konan_home)
     if link:
@@ -121,3 +122,66 @@ def link_native(ctx, info, name, extra_args = []):
         message = "Linking Kotlin/Native (%s) %%{label}" % toolchain.target,
     )
     return program
+
+def generate_cinterop(ctx, headers, compilation_context, static_libraries, linkopts, deps):
+    """Generates a klib with Kotlin bindings for C headers.
+
+    Args:
+        ctx: the rule context.
+        headers: list of the header Files to bind.
+        compilation_context: the CcCompilationContext to read the headers with.
+        static_libraries: list of archives to embed. They must be in one directory.
+        linkopts: linker flags for the programs that use the klib.
+        deps: list of KtNativeInfo whose types the headers use.
+
+    Returns:
+        The KtNativeInfo of the new klib.
+    """
+    toolchain = native_toolchain(ctx)
+    if not toolchain.can_link:
+        fail("%s: this host cannot generate C bindings for %s" % (ctx.label, toolchain.target))
+    klib = ctx.actions.declare_file("%s.%s.klib" % (ctx.label.name, toolchain.target))
+    dep_klibs = depset(transitive = [d.transitive_klibs for d in deps])
+
+    # The filter keeps declarations of included headers, such as the C library's, out of the bindings.
+    definition = ctx.actions.declare_file(ctx.label.name + ".def")
+    paths = " ".join([h.path for h in headers])
+    ctx.actions.write(definition, "headers = {0}\nheaderFilter = {0}\npackage = {1}\n".format(paths, ctx.attr.package_name))
+
+    # cinterop reads no parameter files.
+    args = ctx.actions.args()
+    args.add("-target", toolchain.target)
+    args.add("-def", definition)
+    args.add("-output", klib)
+    args.add("-Xmodule-name", module_name(ctx))
+    args.add_all(dep_klibs, before_each = "-library")
+    args.add_all(["-I."] + ["-D" + d for d in compilation_context.defines.to_list()] + ctx.attr.copts, before_each = "-compiler-option")
+    for flag, dirs in [
+        ("-iquote", compilation_context.quote_includes),
+        ("-I", compilation_context.includes),
+        ("-isystem", compilation_context.system_includes),
+        ("-isystem", compilation_context.external_includes),
+    ]:
+        args.add_all(dirs, before_each = "-compiler-option", format_each = flag + "%s")
+    for library in static_libraries:
+        args.add("-staticLibrary", library.basename)
+    if static_libraries:
+        args.add("-libraryPath", static_libraries[0].dirname)
+    args.add_all(linkopts, before_each = "-linker-option")
+
+    _run(
+        ctx,
+        toolchain,
+        args,
+        inputs = depset([definition] + headers + static_libraries, transitive = [dep_klibs, compilation_context.headers]),
+        output = klib,
+        link = True,
+        mnemonic = "KotlinNativeCinterop",
+        message = "Generating C bindings (%s) %%{label}" % toolchain.target,
+        tool = "cinterop",
+    )
+    return KtNativeInfo(
+        klib = klib,
+        target = toolchain.target,
+        transitive_klibs = depset([klib], transitive = [dep_klibs]),
+    )

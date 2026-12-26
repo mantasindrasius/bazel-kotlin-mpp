@@ -1,0 +1,54 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("//kotlin_mpp:defs.bzl", "kt_native_binary", "kt_native_cinterop", "kt_native_test")
+
+cc_library(
+    name = "lowercase",
+    srcs = ["lowercase.c"],
+    hdrs = ["lowercase.h"],
+)
+
+# C++ behind a C header, built by the C++ toolchain of the platform the Kotlin program is for.
+cc_library(
+    name = "words",
+    srcs = ["words.cc"] + select({
+        "@platforms//os:windows": ["path_windows.cc"],
+        "//conditions:default": ["path_posix.cc"],
+    }),
+    hdrs = ["words.h"],
+    deps = [":lowercase"],
+)
+
+kt_native_cinterop(
+    name = "words_kt",
+    package_name = "example.words",
+    library = ":words",
+)
+
+[
+    kt_native_binary(
+        name = "app_" + target,
+        srcs = ["Main.kt"],
+        entry_point = "example.words.main",
+        platform = "//kotlin_mpp/platforms:" + target,
+        deps = [":words_kt"],
+    )
+    for target in [
+        "linux_arm64",
+        "linux_x64",
+        "mingw_x64",
+    ]
+]
+
+[
+    kt_native_test(
+        name = "words_test_" + target,
+        size = "small",
+        srcs = ["WordsTest.kt"],
+        platform = "//kotlin_mpp/platforms:" + target,
+        deps = [":words_kt"],
+    )
+    for target in [
+        "linux_arm64",
+        "linux_x64",
+    ]
+]
