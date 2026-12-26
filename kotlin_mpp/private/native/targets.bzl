@@ -15,6 +15,11 @@ _MINGW = "msys2-mingw-w64-x86_64-2"
 # compiler looks each archive up by the name of its directory. Windows takes the sysroots as zip files: the tar files
 # hold symbolic links, which Windows cannot always create.
 KONAN_DEPS = {
+    "android_sysroot": _dep("target-sysroot-1-android_ndk", "7dafa395f57c72dd728ad032516903fd711c1f2f1eaeaf997065431eec65ff36"),
+    "android_sysroot_zip": _dep("target-sysroot-1-android_ndk", "a79507c524fa6f2007480541d51b963eb6082a8d795c4d4d4506f23b0665cadb", ext = ".zip"),
+    "android_toolchain_linux_x64": _dep("target-toolchain-2-linux-android_ndk", "c53c127a26eec3e471a2f8fcb88484b8b22832aafd9115205b33beb84255dd10"),
+    "android_toolchain_macos_arm64": _dep("target-toolchain-2-osx-android_ndk", "86bf266c7910af605a40d127d952cb45db0280399a79851d485f369981baebce"),
+    "android_toolchain_mingw_x64": _dep("target-toolchain-2-windows-android_ndk", "d7cd83e42e15e259fc1f8e390664d0fd9140f9f7f7ba664665dd1715779dc105", ext = ".zip"),
     "gcc_linux_arm32_hfp": _dep(_GCC_ARM32, "7e7f45de53b75add23ce2c372601ba75d8456dbc6496ea72ff228b8b15f376d9"),
     "gcc_linux_arm32_hfp_zip": _dep(_GCC_ARM32, "b6a05650656054ce6930da5813fbd84a2e907dbef95ae0039b393896d6d26bc6", ext = ".zip"),
     "gcc_linux_arm64": _dep(_GCC_ARM64, "a026ede10b5dc2f2dcba91115338040ba62558ca14cf1a18cfba50768b245385"),
@@ -38,11 +43,23 @@ KONAN_DEPS = {
 
 # Keys are the compiler's own target names.
 KONAN_TARGETS = {
+    "android_arm32": ["@platforms//os:android", "@platforms//cpu:armv7"],
+    "android_arm64": ["@platforms//os:android", "@platforms//cpu:aarch64"],
+    "android_x64": ["@platforms//os:android", "@platforms//cpu:x86_64"],
+    "android_x86": ["@platforms//os:android", "@platforms//cpu:x86_32"],
     "linux_arm32_hfp": ["@platforms//os:linux", "@platforms//cpu:armv7"],
     "linux_arm64": ["@platforms//os:linux", "@platforms//cpu:aarch64"],
     "linux_x64": ["@platforms//os:linux", "@platforms//cpu:x86_64"],
     "macos_arm64": ["@platforms//os:macos", "@platforms//cpu:aarch64"],
     "mingw_x64": ["@platforms//os:windows", "@platforms//cpu:x86_64"],
+}
+
+# The names that Android gives to its targets, for the directories of an AAR or APK.
+ANDROID_ABIS = {
+    "android_arm32": "armeabi-v7a",
+    "android_arm64": "arm64-v8a",
+    "android_x64": "x86_64",
+    "android_x86": "x86",
 }
 
 def _dist(platform, sha256, ext = ".tar.gz"):
@@ -52,7 +69,7 @@ def _dist(platform, sha256, ext = ".tar.gz"):
         url = _RELEASE + "kotlin-native-prebuilt-{version}-%s%s" % (platform, ext),
     )
 
-def _host(name, dist, links, deps = [], emulators = {}):
+def _host(name, dist, links, deps = [], emulators = {}, android_sysroot = "android_sysroot"):
     """Describes a build machine.
 
     Args:
@@ -61,8 +78,10 @@ def _host(name, dist, links, deps = [], emulators = {}):
         links: for each target that this host can link programs for, the extra archives needed.
         deps: archives needed for every target, besides LLVM, libffi and LLDB.
         emulators: for each target that needs one to run here: its archive, the file in it, and the sysroot's path.
+        android_sysroot: the archive with Android's system libraries. Every host links for Android.
     """
     common = [tool + "_" + name for tool in ["libffi", "lldb", "llvm"]] + deps
+    links = links | {target: [android_sysroot, "android_toolchain_" + name] for target in ANDROID_ABIS}
     return struct(
         constraints = KONAN_TARGETS[name],
         dist = dist,
@@ -107,6 +126,7 @@ KONAN_HOSTS = {
     "mingw_x64": _host(
         "mingw_x64",
         dist = _dist("windows-x86_64", "d1634541e7ec7f11db597f89c63f5cd7ef06a530626a58c41536bc18a2dfc7af", ".zip"),
+        android_sysroot = "android_sysroot_zip",
         deps = ["mingw_x64_zip"],
         links = {
             "linux_arm32_hfp": ["gcc_linux_arm32_hfp_zip"],

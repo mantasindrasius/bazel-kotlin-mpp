@@ -14,7 +14,7 @@ KONAN_LAUNCHER_ATTR = {
     ),
 }
 
-def _run(ctx, toolchain, args, inputs, output, link, mnemonic, message, tool = "konanc"):
+def _run(ctx, toolchain, args, inputs, outputs, link, mnemonic, message, tool = "konanc"):
     launcher = ctx.attr._konan_launcher[JavaInfo].transitive_runtime_jars
     compiler = toolchain.konan_home + "/konan/lib/kotlin-native-compiler-embeddable.jar"
 
@@ -33,7 +33,7 @@ def _run(ctx, toolchain, args, inputs, output, link, mnemonic, message, tool = "
         executable = toolchain.java,
         arguments = [wrapper, args],
         inputs = depset(transitive = [inputs, launcher, toolchain.compile_files] + ([toolchain.link_files] if link else [])),
-        outputs = [output],
+        outputs = outputs,
         env = {"LIBCLANG_DISABLE_CRASH_RECOVERY": "1"},
         mnemonic = mnemonic,
         progress_message = message,
@@ -78,7 +78,7 @@ def compile_native(ctx, srcs, deps, common_srcs = [], associates = []):
         toolchain,
         args,
         inputs = depset(common_srcs + srcs, transitive = [dep_klibs]),
-        output = klib,
+        outputs = [klib],
         link = False,
         mnemonic = "KotlinNativeCompile",
         message = "Compiling Kotlin/Native (%s) %%{label}" % toolchain.target,
@@ -89,27 +89,23 @@ def compile_native(ctx, srcs, deps, common_srcs = [], associates = []):
         transitive_klibs = depset([klib], transitive = [dep_klibs]),
     )
 
-def link_native(ctx, info, name, extra_args = []):
-    """Links a klib and its dependencies into a program for the target platform.
+def _program_file(target, name):
+    return name + (".exe" if target.startswith("mingw") else ".kexe")
 
-    Args:
-        ctx: the rule context.
-        info: KtNativeInfo of the klib that holds main() or the tests.
-        name: the program's file name, without extension.
-        extra_args: more compiler flags.
+def _shared_library_file(target, name):
+    if target.startswith("mingw"):
+        return name + ".dll"
+    return "lib%s.%s" % (name, "dylib" if target.startswith("macos") else "so")
 
-    Returns:
-        The program's File.
-    """
+def _link(ctx, info, output, produce, extra_args, extra_outputs = []):
     toolchain = native_toolchain(ctx)
     if not toolchain.can_link:
         fail("%s: this host can compile libraries for %s but cannot link programs for it" % (ctx.label, toolchain.target))
-    program = ctx.actions.declare_file(name + (".exe" if toolchain.target.startswith("mingw") else ".kexe"))
 
     args = new_args(ctx)
     args.add("-target", toolchain.target)
-    args.add("-produce", "program")
-    args.add("-output", program)
+    args.add("-produce", produce)
+    args.add("-output", output)
     args.add("-Xinclude=" + info.klib.path)
     args.add_all(info.transitive_klibs, before_each = "-library")
     mode = ctx.var["COMPILATION_MODE"]
@@ -124,12 +120,49 @@ def link_native(ctx, info, name, extra_args = []):
         toolchain,
         args,
         inputs = info.transitive_klibs,
-        output = program,
+        outputs = [output] + extra_outputs,
         link = True,
         mnemonic = "KotlinNativeLink",
         message = "Linking Kotlin/Native (%s) %%{label}" % toolchain.target,
     )
-    return program
+    return output
+
+def link_native(ctx, info, name, extra_args = []):
+    """Links a klib and its dependencies into a program for the target platform.
+
+    Args:
+        ctx: the rule context.
+        info: KtNativeInfo of the klib that holds main() or the tests.
+        name: the program's file name, without extension.
+        extra_args: more compiler flags.
+
+    Returns:
+        The program's File.
+    """
+    program = ctx.actions.declare_file(_program_file(native_toolchain(ctx).target, name))
+    return _link(ctx, info, program, "program", extra_args)
+
+def link_native_shared(ctx, info, name, extra_args = []):
+    """Links a klib and its dependencies into a shared library for the target platform.
+
+    Args:
+        ctx: the rule context.
+        info: KtNativeInfo of the klib whose public declarations the library exports.
+        name: the library's name, as in `System.loadLibrary(name)`.
+        extra_args: more compiler flags.
+
+    Returns:
+        The library's File and the File of its C header.
+    """
+    target = native_toolchain(ctx).target
+    directory = ctx.label.name + ".shared/"
+    library = ctx.actions.declare_file(directory + _shared_library_file(target, name))
+    header = ctx.actions.declare_file(directory + library.basename[:-len(library.extension) - 1] + "_api.h")
+    if target.startswith("android"):
+        # Android devices with memory pages of 16 KB refuse libraries that are aligned for less.
+        extra_args = ["-linker-options", "-Wl,-z,max-page-size=16384"] + extra_args
+    _link(ctx, info, library, "dynamic", extra_args, extra_outputs = [header])
+    return library, header
 
 def generate_cinterop(ctx, headers, compilation_context, static_libraries, linkopts, deps):
     """Generates a klib with Kotlin bindings for C headers.
@@ -185,7 +218,7 @@ def generate_cinterop(ctx, headers, compilation_context, static_libraries, linko
         toolchain,
         args,
         inputs = depset([definition] + headers + static_libraries, transitive = [dep_klibs, compilation_context.headers]),
-        output = klib,
+        outputs = [klib],
         link = True,
         mnemonic = "KotlinNativeCinterop",
         message = "Generating C bindings (%s) %%{label}" % toolchain.target,

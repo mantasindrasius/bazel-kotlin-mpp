@@ -1,0 +1,69 @@
+load("@rules_java//java:defs.bzl", "java_binary", "java_test")
+load("//kotlin_mpp:defs.bzl", "kt_android_aar", "kt_mpp_library", "kt_native_shared_library")
+
+# On the JVM, greet() calls the native greet() through JNI.
+kt_mpp_library(
+    name = "greeter",
+    common_srcs = ["common/Greeter.kt"],
+    jvm_srcs = ["jvm/Greeter.kt"],
+    native_deps = ["//kotlin_mpp/jni"],
+    native_srcs = [
+        "native/Greeter.kt",
+        "native/Jni.kt",
+    ],
+    platforms = [
+        "jvm",
+        "native",
+    ],
+)
+
+kt_native_shared_library(
+    name = "greeter_native",
+    library_name = "greeter",
+    deps = [":greeter"],
+)
+
+# For an Android app: the classes, and the native library for each kind of processor.
+kt_android_aar(
+    name = "greeter_android",
+    package_name = "example.greeter",
+    library = ":greeter",
+    native_libs = [":greeter_native"],
+    platforms = [
+        "//kotlin_mpp/platforms:android_arm32",
+        "//kotlin_mpp/platforms:android_arm64",
+        "//kotlin_mpp/platforms:android_x64",
+        "//kotlin_mpp/platforms:android_x86",
+    ],
+)
+
+kt_mpp_library(
+    name = "greeter_test_lib",
+    testonly = True,
+    jvm_srcs = ["jvm/GreeterTest.kt"],
+    platforms = ["jvm"],
+    deps = [":greeter"],
+)
+
+# The same code on the JVM of a desktop machine, which needs no Android device.
+java_test(
+    name = "greeter_test",
+    size = "small",
+    args = select({
+        "@platforms//os:macos": ["macosx"],
+        "//conditions:default": ["linux"],
+    }),
+    data = [":greeter_native"],
+    jvm_flags = ["-Djava.library.path=examples/android/greeter_native.shared"],
+    main_class = "example.greeter.GreeterTestKt",
+    use_testrunner = False,
+    runtime_deps = [":greeter_test_lib"],
+)
+
+# run_on_device.sh runs its deploy jar on an Android device.
+java_binary(
+    name = "greeter_device_test",
+    testonly = True,
+    main_class = "example.greeter.GreeterTestKt",
+    runtime_deps = [":greeter_test_lib"],
+)

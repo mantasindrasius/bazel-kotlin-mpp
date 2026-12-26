@@ -17,3 +17,12 @@ KtNativeInfo = provider(
         "transitive_klibs": "depset of this klib and the klibs of all its dependencies.",
     },
 )
+
+KtNativeSharedLibraryInfo = provider(
+    doc = "A shared library linked from Kotlin/Native code for one target.",
+    fields = {
+        "header": "The C header of what the library exports.",
+        "library": "The shared library.",
+        "target": "The compiler's name of the target.",
+    },
+)
