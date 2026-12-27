@@ -6,6 +6,7 @@ load("//kotlin_mpp/private:library_repository.bzl", "published_library")
 WIRE_VERSION = "7.2.2"
 
 def wire_repositories():
+    """Declares the repositories of Wire: its compiler and libraries."""
     http_file(
         name = "kotlin_mpp_wire_compiler",
         downloaded_file_path = "wire-compiler.jar",
@@ -42,4 +43,26 @@ def wire_repositories():
             "mingw_x64": "7698ee4a70b5a370a987e585efa46a3f6fa4a72389f9ca159e5efeb962ff45aa",
         },
         deps = ["@kotlin_mpp_okio"],
+    )
+    published_library(
+        name = "kotlin_mpp_okhttp",
+        artifact = "com.squareup.okhttp3:okhttp:5.5.1",
+        sha256 = {
+            "jvm": "4039527bd1f2e40b66e20b0e52c689cf56074b938ea02678141495f5160f1047",
+        },
+        deps = ["@kotlin_mpp_okio"],
+    )
+    published_library(
+        name = "kotlin_mpp_wire_grpc_client",
+        artifact = "com.squareup.wire:wire-grpc-client:" + WIRE_VERSION,
+        sha256 = {
+            "ios_arm64": "0301a96f1a63c2dca7044c7f0391271c584df7cafcdf7963aa11f878aa2408cf",
+            "ios_simulator_arm64": "1e7c00f5dd096181a110da76373b7c703c211b83a164fc36641535ac1af29782",
+            "js": "7d0bd55490a2f531021e810f894ff11fb104bc73444e14feedaeaa68909e3de5",
+            "jvm": "625892e9197bc7665bd1e741e52d8d9b5b0e6ab3d95b0e2cc6e2af9b1ea353bb",
+            "linux_x64": "8b38473c2b7ad3561aa15df957eb1cc67d6f11af4886af18e7c61b2f0fe5b351",
+            "macos_arm64": "898dfa531692a6799f57e1ca1920d32517bfaf8c6bfcb8dc54369c9d7cd1a200",
+            "mingw_x64": "becb62f64a6dd46cfa4a3c515a30f81cb3dd3f11aa792382533e9a906ca25863",
+        },
+        deps = ["@kotlin_mpp_coroutines_core", "@kotlin_mpp_okhttp", "@kotlin_mpp_wire_runtime"],
     )

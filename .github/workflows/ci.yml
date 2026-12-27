@@ -83,6 +83,7 @@ jobs:
               //examples/embedded_js:embedded_js_device //examples/embedded_js:embedded_js_simulator
             test: >-
               //examples/proto:kotlinx_rpc_native_test //examples/proto:wire_native_test
+              //examples/grpc:wire_native_test
           - name: Windows
             os: windows-2025
             build: ""
