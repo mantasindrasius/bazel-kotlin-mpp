@@ -10,7 +10,7 @@
 ## Workflow
 
 - [wf 1] ✅ 2026-12-27 `/plan-red` Plan — changeset, initial discovery · this file; PRD: none, `README.md` is the user documentation
-- [wf 2] ⬜ `/plan-red` Red — acceptance tests, committed ·
+- [wf 2] ✅ 2026-12-27 `/plan-red` Red — acceptance tests, committed · `plugins` and `generator = "kotlinx_rpc"` do not exist
 - [wf 3] ⬜ `/green` Green — implement until every red test passes ·
 - [wf 4] ⬜ `/pr-wrap` Wrap — validate, clean up, verification, docs ·
   - [ ] Verification executed — result recorded
@@ -56,7 +56,7 @@ Support Kotlin compiler plugins in the compile rules, and add kotlinx-rpc as a s
 
 ## Stack Context
 
-**Streak**: `#proto-workers` — node **n6 (stack a)** of 8 · #pending
+**Streak**: `#proto-workers` — node **n6 (stack a)** of 8 · [#24](https://github.com/mantasindrasius/bazel-kotlin-mpp/pull/24)
 **Stack**: `a` — n1 · n3 · n4 · **n6** · n7 · n8 (position 4 of 6)
 **Branch**: `pr-6-proto-workers` · **Base**: `pr-4-proto-workers`
 **Successor**: `pr-7-proto-workers`

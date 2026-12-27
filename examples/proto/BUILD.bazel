@@ -108,3 +108,51 @@ kt_mpp_js_binary(
     name = "wire_js",
     library = ":wire_notes",
 )
+
+# kotlinx-rpc does not target JS and Windows.
+_KOTLINX_RPC_PLATFORMS = [
+    "jvm",
+    "native",
+]
+
+kt_mpp_proto_library(
+    name = "author_kotlinx_rpc",
+    srcs = [":author_proto"],
+    generator = "kotlinx_rpc",
+    platforms = _KOTLINX_RPC_PLATFORMS,
+)
+
+kt_mpp_proto_library(
+    name = "note_kotlinx_rpc",
+    srcs = [":note_proto"],
+    generator = "kotlinx_rpc",
+    platforms = _KOTLINX_RPC_PLATFORMS,
+    deps = [":author_kotlinx_rpc"],
+)
+
+kt_mpp_library(
+    name = "kotlinx_rpc_notes",
+    common_srcs = ["common/KotlinxNotes.kt"],
+    platforms = _KOTLINX_RPC_PLATFORMS,
+    # For grpcMarshallerOf.
+    plugins = ["//kotlin_mpp/plugins:kotlinx_rpc"],
+    deps = [
+        ":author_kotlinx_rpc",
+        ":note_kotlinx_rpc",
+    ],
+)
+
+java_test(
+    name = "kotlinx_rpc_jvm_test",
+    size = "small",
+    main_class = "example.note.kotlinx.KotlinxNotesKt",
+    use_testrunner = False,
+    runtime_deps = [":kotlinx_rpc_notes"],
+)
+
+kt_native_test(
+    name = "kotlinx_rpc_native_test",
+    size = "small",
+    srcs = ["test/KotlinxNotesTest.kt"],
+    deps = [":kotlinx_rpc_notes"],
+)
