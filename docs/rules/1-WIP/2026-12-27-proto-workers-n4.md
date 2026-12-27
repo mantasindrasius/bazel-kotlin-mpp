@@ -10,7 +10,7 @@
 ## Workflow
 
 - [wf 1] ✅ 2026-12-27 `/plan-red` Plan — changeset, initial discovery · this file; PRD: none, `README.md` is the user documentation
-- [wf 2] ⬜ `/plan-red` Red — acceptance tests, committed ·
+- [wf 2] ✅ 2026-12-27 `/plan-red` Red — acceptance tests, committed · `kt_jvm_grpc_library` does not exist
 - [wf 3] ⬜ `/green` Green — implement until every red test passes ·
 - [wf 4] ⬜ `/pr-wrap` Wrap — validate, clean up, verification, docs ·
   - [ ] Verification executed — result recorded
@@ -56,7 +56,7 @@ Add `kt_jvm_grpc_library`: coroutine clients and servers on the JVM, as in `grpc
 
 ## Stack Context
 
-**Streak**: `#proto-workers` — node **n4 (stack a)** of 8 · #pending
+**Streak**: `#proto-workers` — node **n4 (stack a)** of 8 · [#21](https://github.com/mantasindrasius/bazel-kotlin-mpp/pull/21)
 **Stack**: `a` — n1 · n3 · **n4** · n6 · n7 · n8 (position 3 of 6)
 **Branch**: `pr-4-proto-workers` · **Base**: `pr-3-proto-workers`
 **Successor**: `pr-6-proto-workers`
