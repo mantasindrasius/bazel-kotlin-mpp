@@ -81,9 +81,12 @@ jobs:
               //examples/ctor:app_cc_linux_x64 //examples/ctor:app_cc_mingw_x64
               //examples/ctor:app_rust_linux_x64 //examples/ctor:app_rust_mingw_x64
               //examples/embedded_js:embedded_js_device //examples/embedded_js:embedded_js_simulator
+            test: >-
+              //examples/proto:kotlinx_rpc_native_test //examples/proto:wire_native_test
           - name: Windows
             os: windows-2025
             build: ""
+            test: ""
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -108,7 +111,7 @@ jobs:
 
       - name: Test on this machine
         if: ${{ !cancelled() }}
-        run: bazel test --config=ci //examples/native:system_test
+        run: bazel test --config=ci //examples/native:system_test ${{ matrix.test }}
 
       - name: Test in the iOS simulator
         if: ${{ !cancelled() && runner.os == 'macOS' }}
