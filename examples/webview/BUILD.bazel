@@ -1,0 +1,67 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("//examples/embedded_js:script.bzl", "kt_script_constant")
+load("//kotlin_mpp:defs.bzl", "kt_mpp_js_binary", "kt_mpp_library", "kt_native_cinterop", "kt_native_library", "kt_native_test")
+
+# What runs in the page.
+kt_mpp_library(
+    name = "page",
+    js_srcs = ["js/Page.kt"],
+    platforms = ["js"],
+)
+
+kt_mpp_js_binary(
+    name = "page_js",
+    call_main = False,
+    library = ":page",
+    module_kind = "plain",
+)
+
+kt_script_constant(
+    name = "page_script",
+    package_name = "example.webview",
+    constant = "PAGE_SCRIPT",
+    script = ":page_js",
+)
+
+cc_library(
+    name = "webkitgtk",
+    srcs = ["linux/web_page.c"],
+    hdrs = ["linux/web_page.h"],
+    target_compatible_with = ["@platforms//os:linux"],
+)
+
+kt_native_cinterop(
+    name = "webkitgtk_kt",
+    package_name = "example.webkitgtk",
+    library = ":webkitgtk",
+    target_compatible_with = ["@platforms//os:linux"],
+)
+
+# The app's side: the web view of the system, and the messages to and from the page.
+kt_native_library(
+    name = "webview",
+    srcs = [":page_script"] + select({
+        "@platforms//os:linux": ["linux/WebPage.kt"],
+        "//conditions:default": ["apple/WebPage.kt"],
+    }),
+    target_compatible_with = select({
+        "@platforms//os:ios": [],
+        "@platforms//os:linux": [],
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = select({
+        "@platforms//os:linux": [":webkitgtk_kt"],
+        "//conditions:default": [],
+    }),
+)
+
+# On Linux it needs WebKitGTK and a display, which not every machine has, so it is manual:
+#   bazel test --run_under="xvfb-run -a" //examples/webview:webview_test
+kt_native_test(
+    name = "webview_test",
+    size = "small",
+    srcs = ["test/WebPageTest.kt"],
+    tags = ["manual"],
+    deps = [":webview"],
+)

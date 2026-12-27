@@ -10,6 +10,7 @@ load(
     "kt_native_shared_library",
     "kt_native_test",
 )
+load(":script.bzl", "kt_script_constant")
 
 # The code that runs everywhere: compiled for the JVM, to machine code, and to JavaScript.
 kt_mpp_library(
@@ -33,24 +34,12 @@ kt_mpp_js_binary(
     module_kind = "plain",
 )
 
-# The script as a Kotlin constant, so that it is part of the native library. $$$$ makes Kotlin leave shorter runs of
-# dollar signs alone.
-genrule(
+# The script as a Kotlin constant, so that it is part of the native library.
+kt_script_constant(
     name = "greeting_script",
-    srcs = [":greeting_js"],
-    outs = ["GreetingScript.kt"],
-    cmd = """
-        script=$(execpath :greeting_js)/greeting_js.js
-        if grep -qF -e '$$$$$$$$' -e '\"\"\"' "$$script"; then
-            echo "The script cannot be a Kotlin string: it has four dollar signs or three quotes in a row" >&2
-            exit 1
-        fi
-        {
-            printf 'package example.embeddedjs\\n\\ninternal const val GREETING_SCRIPT = $$$$$$$$\"\"\"'
-            cat "$$script"
-            printf '\"\"\"\\n'
-        } > $@
-    """,
+    package_name = "example.embeddedjs",
+    constant = "GREETING_SCRIPT",
+    script = ":greeting_js",
 )
 
 # The parts of @quickjs-ng//:quickjs, which itself links libpthread: Android has no such library.

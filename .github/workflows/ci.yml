@@ -51,6 +51,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: bazel test --config=ci //...
 
+      - name: Exchange messages with a page in the web view of Linux
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0 xvfb xauth
+          bazel test --config=ci --run_under="xvfb-run -a" //examples/webview:webview_test
+
   # Kotlin/Native has a compiler of its own for each kind of build machine. The job above covers Linux.
   hosts:
     name: Kotlin/Native on ${{ matrix.name }}
@@ -107,6 +114,10 @@ jobs:
         run: |
           examples/ios/run_swift.sh
           examples/ios/run_swift.sh //examples/embedded_js:embedded_js_simulator examples/embedded_js/test/main.swift
+
+      - name: Exchange messages with a page in the web view of macOS
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        run: bazel test --config=ci //examples/webview:webview_test
 
       # The C++ compiler of Xcode builds the library, as in a workspace without toolchains of its own.
       - name: Test C and Rust interop on this machine

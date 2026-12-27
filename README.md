@@ -171,6 +171,16 @@ is a constant in the native library. No rule is specific to this: the example co
   [QuickJS](https://github.com/quickjs-ng/quickjs). A `java_test` takes the same path on a desktop JVM.
 - iOS: Swift calls Kotlin/Native, which runs the script in JavaScriptCore, a part of iOS.
 
+### Kotlin/JS in the web view of the system
+
+[`examples/webview`](examples/webview) runs Kotlin/JS in a page of the web view of the system, as Tauri does: WKWebView on
+macOS and iOS, and WebKitGTK on Linux, which it loads when it starts, so that building needs no GTK. Kotlin/Native calls a function of the page, and the page asks Kotlin/Native a question before it answers. The page runs
+in another process, so both are messages, and their results come later. Choose this to show a web page; to run only
+code, an engine inside the app, as above, is simpler. The web views of Windows and Android are not covered.
+
+The test needs a Mac, or `libwebkit2gtk-4.1-0` and `xvfb` on Linux:
+`bazel test --run_under="xvfb-run -a" //examples/webview:webview_test`.
+
 ### Calling C and C++
 
 `kt_native_cinterop` makes a `cc_library` callable from Kotlin. Bazel builds the library, and all it depends on, for the
