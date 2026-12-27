@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package example.note;
+
+import "examples/proto/author.proto";
+import "google/protobuf/timestamp.proto";
+
+message Note {
+  string text = 1;
+  repeated string tags = 2;
+  Author author = 3;
+  google.protobuf.Timestamp written_at = 4;
+}

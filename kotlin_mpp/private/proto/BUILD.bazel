@@ -1,4 +1,5 @@
 load("@protobuf//bazel/toolchains:proto_lang_toolchain.bzl", "proto_lang_toolchain")
+load("@rules_java//java:defs.bzl", "java_binary", "java_import")
 load("//kotlin_mpp:defs.bzl", "kt_mpp_library")
 load(":srcjar.bzl", "proto_srcjar")
 
@@ -38,4 +39,16 @@ kt_mpp_library(
     ],
     platforms = ["jvm"],
     visibility = ["//visibility:public"],
+)
+
+java_binary(
+    name = "wire_compiler",
+    main_class = "com.squareup.wire.WireCompiler",
+    visibility = ["//visibility:public"],
+    runtime_deps = [":wire_compiler_jar"],
+)
+
+java_import(
+    name = "wire_compiler_jar",
+    jars = ["@kotlin_mpp_wire_compiler//file"],
 )

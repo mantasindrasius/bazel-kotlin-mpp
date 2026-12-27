@@ -1,7 +1,7 @@
 load("@protobuf//bazel:proto_library.bzl", "proto_library")
 load("@rules_java//java:defs.bzl", "java_test")
-load("//kotlin_mpp:defs.bzl", "kt_mpp_library")
-load("//kotlin_mpp:proto.bzl", "kt_jvm_proto_library")
+load("//kotlin_mpp:defs.bzl", "kt_mpp_js_binary", "kt_mpp_library", "kt_native_test")
+load("//kotlin_mpp:proto.bzl", "kt_jvm_proto_library", "kt_mpp_proto_library")
 
 proto_library(
     name = "address_proto",
@@ -41,4 +41,70 @@ java_test(
     main_class = "example.proto.PersonTestKt",
     use_testrunner = False,
     runtime_deps = [":kt_jvm_proto_test_lib"],
+)
+
+_ALL_PLATFORMS = [
+    "js",
+    "jvm",
+    "native",
+]
+
+proto_library(
+    name = "author_proto",
+    srcs = ["author.proto"],
+)
+
+proto_library(
+    name = "note_proto",
+    srcs = ["note.proto"],
+    deps = [
+        ":author_proto",
+        "@protobuf//:timestamp_proto",
+    ],
+)
+
+kt_mpp_proto_library(
+    name = "author_wire",
+    srcs = [":author_proto"],
+    generator = "wire",
+    platforms = _ALL_PLATFORMS,
+)
+
+kt_mpp_proto_library(
+    name = "note_wire",
+    srcs = [":note_proto"],
+    generator = "wire",
+    platforms = _ALL_PLATFORMS,
+    deps = [":author_wire"],
+)
+
+kt_mpp_library(
+    name = "wire_notes",
+    common_srcs = ["common/WireNotes.kt"],
+    platforms = _ALL_PLATFORMS,
+    deps = [
+        ":author_wire",
+        ":note_wire",
+    ],
+)
+
+java_test(
+    name = "wire_jvm_test",
+    size = "small",
+    main_class = "example.note.wire.WireNotesKt",
+    use_testrunner = False,
+    runtime_deps = [":wire_notes"],
+)
+
+kt_native_test(
+    name = "wire_native_test",
+    size = "small",
+    srcs = ["test/WireNotesTest.kt"],
+    deps = [":wire_notes"],
+)
+
+# `node bazel-bin/examples/proto/wire_js/wire_js.js` runs the same check.
+kt_mpp_js_binary(
+    name = "wire_js",
+    library = ":wire_notes",
 )
