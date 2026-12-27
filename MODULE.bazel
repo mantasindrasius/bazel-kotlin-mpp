@@ -66,7 +66,7 @@ example_klibs.native_klib(
 )
 use_repo(example_klibs, "kotlinx_io_bytestring")
 
-# C++ toolchains for the C interop example only: the clang, sysroots and libstdc++ that Kotlin/Native links with, so
+# C++ toolchains for the C interop examples only: the clang, sysroots and libstdc++ that Kotlin/Native links with, so
 # that C++ code matches. A user of these rules registers C++ toolchains of their own.
 bazel_dep(name = "bazel_cc_hermetic", version = "0.0.0", dev_dependency = True)
 git_override(
@@ -89,6 +89,15 @@ cc.archive(
     sha256 = "62fd78f090353aa7b2c6601ad6f95bd7a0b0558b18f86978043cc878321b408a",
     strip_prefix = "llvm-21-aarch64-macos-essentials-97",
     urls = ["https://download.jetbrains.com/kotlin/native/resources/llvm/21-aarch64-macos/llvm-21-aarch64-macos-essentials-97.tar.gz"],
+)
+
+# The headers of Android are the same for every build machine. Only the sysroot is kept: clang is the one above.
+cc.archive(
+    name = "android",
+    keep = ["sysroot"],
+    sha256 = "c53c127a26eec3e471a2f8fcb88484b8b22832aafd9115205b33beb84255dd10",
+    strip_prefix = "target-toolchain-2-linux-android_ndk",
+    urls = ["https://download.jetbrains.com/kotlin/native/target-toolchain-2-linux-android_ndk.tar.gz"],
 )
 cc.archive(
     name = "gcc_linux_arm64",
@@ -118,9 +127,41 @@ cc.compiler(
         "strip": "bin/llvm-ar",
     },
 )
+
+# -fPIC, because these toolchains do not tell Bazel that they support it, and a shared library needs it. The Android
+# API level, 21, is the one that Kotlin/Native links with.
+cc.target(
+    name = "android_arm64",
+    compiler = "clang",
+    copts = [
+        "-fPIC",
+        # The libgcc of this toolchain does not have the functions that clang would call. Kotlin/Native sets this too.
+        "-mno-outline-atomics",
+    ],
+    sysroot = "android",
+    sysroot_dir = "sysroot",
+    target_compatible_with = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:android",
+    ],
+    triple = "aarch64-linux-android21",
+)
+cc.target(
+    name = "android_x64",
+    compiler = "clang",
+    copts = ["-fPIC"],
+    sysroot = "android",
+    sysroot_dir = "sysroot",
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:android",
+    ],
+    triple = "x86_64-linux-android21",
+)
 cc.target(
     name = "linux_arm64",
     compiler = "clang",
+    copts = ["-fPIC"],
     gcc_install_dir = "lib/gcc/aarch64-unknown-linux-gnu/8.3.0",
     sysroot = "gcc_linux_arm64",
     sysroot_dir = "aarch64-unknown-linux-gnu/sysroot",
@@ -137,6 +178,7 @@ cc.target(
 cc.target(
     name = "linux_x64",
     compiler = "clang",
+    copts = ["-fPIC"],
     gcc_install_dir = "lib/gcc/x86_64-unknown-linux-gnu/8.3.0",
     sysroot = "gcc_linux_x64",
     sysroot_dir = "x86_64-unknown-linux-gnu/sysroot",
@@ -166,6 +208,9 @@ register_toolchains(
     "@cc_toolchains//:all",
     dev_dependency = True,
 )
+
+# The JavaScript engine of the embedded JavaScript example only.
+bazel_dep(name = "quickjs-ng", version = "0.15.1.bcr.1", dev_dependency = True)
 
 # For the Rust interop examples only.
 bazel_dep(name = "rules_rust", version = "0.76.2", dev_dependency = True)

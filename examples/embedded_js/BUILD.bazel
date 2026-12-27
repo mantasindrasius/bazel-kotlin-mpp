@@ -1,0 +1,184 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_java//java:defs.bzl", "java_binary", "java_test")
+load(
+    "//kotlin_mpp:defs.bzl",
+    "kt_android_aar",
+    "kt_mpp_js_binary",
+    "kt_mpp_library",
+    "kt_native_cinterop",
+    "kt_native_framework",
+    "kt_native_shared_library",
+    "kt_native_test",
+)
+
+# The code that runs everywhere: compiled for the JVM, to machine code, and to JavaScript.
+kt_mpp_library(
+    name = "greeting",
+    common_srcs = ["common/Greeting.kt"],
+    js_srcs = ["js/Compiler.kt"],
+    jvm_srcs = ["jvm/Compiler.kt"],
+    native_srcs = ["native/Compiler.kt"],
+    platforms = [
+        "js",
+        "jvm",
+        "native",
+    ],
+)
+
+# "plain": the script defines a global variable, greeting_js. A JavaScript engine alone has no module loader.
+kt_mpp_js_binary(
+    name = "greeting_js",
+    call_main = False,
+    library = ":greeting",
+    module_kind = "plain",
+)
+
+# The script as a Kotlin constant, so that it is part of the native library. $$$$ makes Kotlin leave shorter runs of
+# dollar signs alone.
+genrule(
+    name = "greeting_script",
+    srcs = [":greeting_js"],
+    outs = ["GreetingScript.kt"],
+    cmd = """
+        script=$(execpath :greeting_js)/greeting_js.js
+        if grep -qF -e '$$$$$$$$' -e '\"\"\"' "$$script"; then
+            echo "The script cannot be a Kotlin string: it has four dollar signs or three quotes in a row" >&2
+            exit 1
+        fi
+        {
+            printf 'package example.embeddedjs\\n\\ninternal const val GREETING_SCRIPT = $$$$$$$$\"\"\"'
+            cat "$$script"
+            printf '\"\"\"\\n'
+        } > $@
+    """,
+)
+
+# The parts of @quickjs-ng//:quickjs, which itself links libpthread: Android has no such library.
+cc_library(
+    name = "quickjs_engine",
+    srcs = ["quickjs/engine.c"],
+    hdrs = ["quickjs/engine.h"],
+    deps = [
+        "@quickjs-ng//:quickjs_core",
+        "@quickjs-ng//:quickjs_dtoa",
+        "@quickjs-ng//:quickjs_libregexp",
+        "@quickjs-ng//:quickjs_libunicode",
+    ],
+)
+
+kt_native_cinterop(
+    name = "quickjs_kt",
+    package_name = "example.quickjs",
+    library = ":quickjs_engine",
+)
+
+# greetFromJs() runs greeting_js in a JavaScript engine: JavaScriptCore on iOS, and QuickJS elsewhere. On the JVM it
+# calls the native greetFromJs() through JNI.
+kt_mpp_library(
+    name = "embedded_js",
+    common_srcs = ["common/EmbeddedJs.kt"],
+    jvm_srcs = ["jvm/EmbeddedJs.kt"],
+    native_deps = select({
+        "@platforms//os:ios": [],
+        "//conditions:default": [
+            ":quickjs_kt",
+            "//kotlin_mpp/jni",
+        ],
+    }),
+    native_srcs = [
+        "native/EmbeddedJs.kt",
+        ":greeting_script",
+    ] + select({
+        "@platforms//os:ios": ["apple/JsContext.kt"],
+        "//conditions:default": [
+            "native/Jni.kt",
+            "quickjs/JsContext.kt",
+        ],
+    }),
+    platforms = [
+        "jvm",
+        "native",
+    ],
+    deps = [":greeting"],
+)
+
+# Android: Kotlin/JVM calls Kotlin/Native, which runs Kotlin/JS.
+
+kt_native_shared_library(
+    name = "embedded_js_native",
+    library_name = "embedded_js",
+    deps = [":embedded_js"],
+)
+
+kt_android_aar(
+    name = "embedded_js_android",
+    package_name = "example.embeddedjs",
+    library = ":embedded_js",
+    native_libs = [":embedded_js_native"],
+)
+
+kt_mpp_library(
+    name = "jvm_test_lib",
+    testonly = True,
+    jvm_srcs = ["test/EmbeddedJsJvmTest.kt"],
+    platforms = ["jvm"],
+    deps = [
+        ":embedded_js",
+        ":greeting",
+    ],
+)
+
+# The same code on the JVM of a desktop machine, which needs no Android device.
+java_test(
+    name = "jvm_test",
+    size = "small",
+    args = select({
+        "@platforms//os:macos": ["macosx"],
+        "//conditions:default": ["linux"],
+    }),
+    data = [":embedded_js_native"],
+    jvm_flags = ["-Djava.library.path=examples/embedded_js/embedded_js_native.shared"],
+    main_class = "example.embeddedjs.EmbeddedJsJvmTestKt",
+    use_testrunner = False,
+    runtime_deps = [":jvm_test_lib"],
+)
+
+# examples/android/run_on_device.sh runs its deploy jar on an Android device.
+java_binary(
+    name = "device_test",
+    testonly = True,
+    main_class = "example.embeddedjs.EmbeddedJsJvmTestKt",
+    runtime_deps = [":jvm_test_lib"],
+)
+
+# iOS: Swift calls Kotlin/Native, which runs Kotlin/JS. Linking needs a Mac, so these targets are manual.
+
+# For an iPhone.
+kt_native_framework(
+    name = "embedded_js_device",
+    framework_name = "EmbeddedJs",
+    platform = "//kotlin_mpp/platforms:ios_arm64",
+    tags = ["manual"],
+    deps = [":embedded_js"],
+)
+
+# For the simulator. examples/ios/run_swift.sh calls it from Swift.
+kt_native_framework(
+    name = "embedded_js_simulator",
+    framework_name = "EmbeddedJs",
+    platform = "//kotlin_mpp/platforms:ios_simulator_arm64",
+    tags = ["manual"],
+    deps = [":embedded_js"],
+)
+
+kt_native_test(
+    name = "ios_test",
+    size = "small",
+    srcs = ["test/EmbeddedJsTest.kt"],
+    platform = "//kotlin_mpp/platforms:ios_simulator_arm64",
+    tags = ["manual"],
+    deps = [
+        ":embedded_js",
+        ":greeting",
+    ],
+)

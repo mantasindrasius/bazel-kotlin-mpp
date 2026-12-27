@@ -7,6 +7,7 @@ def _kt_native_toolchain_impl(ctx):
     java = ctx.attr._java_runtime[java_common.JavaRuntimeInfo]
     dirs = {name: "%s/%s" % (dep.label.workspace_root, name) for dep, name in ctx.attr.deps.items()}
     return [platform_common.ToolchainInfo(
+        archiver = ctx.files.archiver[0] if ctx.files.archiver else None,
         can_link = ctx.attr.can_link,
         can_run = ctx.attr.can_run,
         compile_files = depset(ctx.files.compiler + ctx.files.platform_klibs, transitive = [java.files]),
@@ -25,6 +26,7 @@ kt_native_toolchain = rule(
     implementation = _kt_native_toolchain_impl,
     doc = "A Kotlin/Native compiler for one target.",
     attrs = {
+        "archiver": attr.label(cfg = "exec", doc = "The llvm-ar of the compiler's LLVM."),
         "cache": attr.label(mandatory = True),
         "can_link": attr.bool(mandatory = True, doc = "Whether this host can link programs for the target."),
         "can_run": attr.bool(mandatory = True, doc = "Whether this host can run programs of the target, if need be with `emulator`."),
@@ -56,6 +58,7 @@ def kt_native_toolchains(name):
             emulator = info.emulators.get(target)
             kt_native_toolchain(
                 name = "%s_%s_to_%s" % (name, host, target),
+                archiver = "@kotlin_native_llvm_%s//:archiver" % host,
                 cache = dist + "cache_" + target,
                 can_link = target in info.links,
                 can_run = target == host or emulator != None or target in info.simulators,

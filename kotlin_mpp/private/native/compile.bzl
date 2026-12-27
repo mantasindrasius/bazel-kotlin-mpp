@@ -159,8 +159,9 @@ def link_native_shared(ctx, info, name, extra_args = []):
     library = ctx.actions.declare_file(directory + _shared_library_file(target, name))
     header = ctx.actions.declare_file(directory + library.basename[:-len(library.extension) - 1] + "_api.h")
     if target.startswith("android"):
-        # Android devices with memory pages of 16 KB refuse libraries that are aligned for less.
-        extra_args = ["-linker-options", "-Wl,-z,max-page-size=16384"] + extra_args
+        # - defs: a missing symbol fails here. Otherwise the app fails, when it loads the library.
+        # - Devices with memory pages of 16 KB refuse libraries that are aligned for less.
+        extra_args = ["-linker-options", "-Wl,-z,defs -Wl,-z,max-page-size=16384"] + extra_args
     _link(ctx, info, library, "dynamic", extra_args, extra_outputs = [header])
     return library, header
 
