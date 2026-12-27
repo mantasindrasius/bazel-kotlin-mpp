@@ -252,6 +252,8 @@ A linker leaves out code that nothing refers to, also when that code registers i
 
 ## Protobuf
 
+### Messages on the JVM
+
 `kt_jvm_proto_library` generates Kotlin builders for the messages of a `proto_library`, for use on the JVM:
 
 ```starlark
@@ -274,7 +276,51 @@ common --@protobuf//bazel/toolchains:prefer_prebuilt_protoc
 ```
 
 It needs `bazel_dep(name = "protobuf", ...)` in your `MODULE.bazel`, as `proto_library` does.
+
+### Messages in common code
+
+`kt_mpp_proto_library` generates messages for common code, with [Square Wire](https://square.github.io/wire/) 7.2.2:
+
+```starlark
+load("@rules_kotlin_mpp//kotlin_mpp:proto.bzl", "kt_mpp_proto_library")
+
+kt_mpp_proto_library(
+    name = "note_wire",
+    srcs = [":note_proto"],      # a proto_library
+    generator = "wire",
+    platforms = ["jvm", "js", "native"],
+    deps = [":author_wire"],     # the same for the proto_library that note_proto depends on
+)
+```
+
+- Depend on it through `deps`. `Note.ADAPTER` encodes and decodes a `Note`.
+- Each target generates the `.proto` files of `srcs` only. The well-known types, such as `Timestamp`, need no target.
+- Wire reads `proto2` and `proto3` files, but not editions.
+- Wire has no libraries for Android native and 32-bit Linux, so these platforms cannot use it. An Android
+  app can use it on the JVM.
+
 See [`examples/proto`](examples/proto).
+
+## Published multiplatform libraries
+
+`kotlin_mpp.library` imports a library from a Maven repository, for all platforms under one label:
+
+```starlark
+kotlin_mpp.library(
+    name = "okio",
+    artifact = "com.squareup.okio:okio:3.18.2",
+    sha256 = {
+        "js": "1f2e6a182c8623ea15943f5c92a4ccc9ae7a8ff398a41c5bfca84118c38ac043",
+        "jvm": "681fed549d1d2c63710f42c9eab433d642c71af778babd67035c50f8c425aaff",
+        "linux_x64": "887cf8fdf4c69077524eec2adbec5e29325f862e6c1ac48157249b07d93ad90f",
+        "linux_x64:cinterop-linux": "9dc85712bfef87829b53fdba3d6272a72595083b1d7ea39db9df2473c80e7f66",
+    },
+)
+use_repo(kotlin_mpp, "okio")
+```
+
+Then `deps = ["@okio"]` works in `kt_mpp_library`. The library targets the platforms that `sha256` lists. Declare its own
+dependencies the same way, and list them in `deps`.
 
 ## Build and test
 
@@ -286,6 +332,7 @@ bazel build //...
 bazel test //...
 bazel run //examples/greeting:app_jvm
 node bazel-bin/examples/greeting/app_js/app_js.js
+node bazel-bin/examples/proto/wire_js/wire_js.js
 ```
 
 CI (`.github/workflows/ci.yml`) runs the build, the tests and `bazel run //:buildifier.check` on every pull request

@@ -51,6 +51,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: bazel test --config=ci //...
 
+      # The JavaScript checks its own results. Bazel has no test for it.
+      - name: Send a protobuf message in Node
+        if: ${{ !cancelled() }}
+        run: node bazel-bin/examples/proto/wire_js/wire_js.js
+
       - name: Exchange messages with a page in the web view of Linux
         if: ${{ !cancelled() }}
         run: |
