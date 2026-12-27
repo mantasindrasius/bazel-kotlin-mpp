@@ -332,6 +332,9 @@ kt_mpp_proto_library(
 - With kotlinx-rpc, `grpcMarshallerOf<Note>()` does. A target that calls it needs
   `plugins = ["@rules_kotlin_mpp//kotlin_mpp/plugins:kotlinx_rpc"]`.
 
+A Kotlin/JVM program should not mix messages of kotlinx-rpc with those of `kt_jvm_proto_library`: each brings its own
+version of protobuf's Java classes.
+
 See [`examples/proto`](examples/proto).
 
 ## Compiler plugins

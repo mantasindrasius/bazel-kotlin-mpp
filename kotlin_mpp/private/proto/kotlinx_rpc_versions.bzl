@@ -31,6 +31,7 @@ def _jar(name, module, version, sha256, classifier = ""):
     )
 
 def kotlinx_rpc_repositories():
+    """Declares the repositories of kotlinx-rpc: its generators, compiler plugin and libraries."""
     for module, sha256 in _GENERATORS.items():
         _jar("kotlin_mpp_" + module.replace("-", "_"), module, KOTLINX_RPC_VERSION, sha256, "-all")
     for part, sha256 in _COMPILER_PLUGIN.items():
