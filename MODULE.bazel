@@ -167,6 +167,9 @@ register_toolchains(
     dev_dependency = True,
 )
 
+# The JavaScript engine of the embedded JavaScript example only.
+bazel_dep(name = "quickjs-ng", version = "0.15.1.bcr.1", dev_dependency = True)
+
 # For the Rust interop examples only.
 bazel_dep(name = "rules_rust", version = "0.76.2", dev_dependency = True)
 
