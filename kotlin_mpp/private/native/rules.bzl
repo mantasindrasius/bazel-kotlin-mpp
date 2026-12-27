@@ -1,7 +1,7 @@
 """The kt_native_* rules."""
 
 load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo", "KtNativeSharedLibraryInfo")
-load(":compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native", "link_native", "link_native_shared", "native_toolchain")
+load(":compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native", "link_native", "link_native_framework", "link_native_shared", "native_toolchain")
 
 _COMMON_ATTRS = KONAN_LAUNCHER_ATTR | {
     "associates": attr.label_list(
@@ -127,6 +127,33 @@ It exports the public declarations of `srcs`, or of the only library in `deps`, 
     toolchains = [NATIVE_TOOLCHAIN_TYPE],
 )
 
+def _kt_native_framework_impl(ctx):
+    info = _main_info(ctx, "what to export")
+    name = ctx.attr.framework_name or ctx.label.name
+    linkopts = ctx.attr.linkopts
+    if ctx.attr.bundle_id:
+        linkopts = ["-Xbinary=bundleId=" + ctx.attr.bundle_id] + linkopts
+    framework = link_native_framework(ctx, info, name, ctx.attr.static, linkopts)
+    return [DefaultInfo(files = depset([framework]), runfiles = _runfiles(ctx, [framework]))]
+
+kt_native_framework = rule(
+    implementation = _kt_native_framework_impl,
+    doc = """Links an Apple framework for the target platform, or for `platform`. It needs a Mac.
+
+Swift and Objective-C import it and call the public declarations of `srcs`, or of the only library in `deps`.""",
+    attrs = _LINKED_ATTRS | {
+        "bundle_id": attr.string(doc = "The bundle identifier in the framework's Info.plist. Derived by the compiler by default."),
+        "framework_name": attr.string(doc = "The name that Swift imports. The target's name by default."),
+        "linkopts": attr.string_list(doc = "Extra compiler flags for linking."),
+        "static": attr.bool(
+            default = True,
+            doc = "Whether to make a static framework, which becomes part of the app. A dynamic one must be embedded in it.",
+        ),
+    },
+    cfg = _platform_transition,
+    toolchains = [NATIVE_TOOLCHAIN_TYPE],
+)
+
 def _kt_native_test_impl(ctx):
     toolchain = native_toolchain(ctx)
     info = compile_native(ctx, ctx.files.srcs, _infos(ctx.attr.deps), associates = _infos(ctx.attr.associates))
@@ -140,6 +167,9 @@ def _kt_native_test_impl(ctx):
         sysroot = "%s/%s" % (gcc_root, toolchain.sysroot_path)
         words = [toolchain.emulator.short_path, "-L", sysroot]
         command = "exec " + " ".join(['"%s"' % w for w in words + [program.short_path]])
+    elif toolchain.simulator:
+        files.append(toolchain.simulator)
+        command = 'exec "%s" "%s"' % (toolchain.simulator.short_path, program.short_path)
     elif not toolchain.can_run:
         command = 'echo "Cannot run a %s test on this host." >&2 && exit 1 #' % toolchain.target
 
@@ -152,10 +182,14 @@ def _kt_native_test_impl(ctx):
         substitutions = {"%{command}": command, "%{program}": program.basename},
         is_executable = True,
     )
-    return [
+    providers = [
         DefaultInfo(executable = launcher, runfiles = _runfiles(ctx, files, toolchain.sysroot_files)),
         RunEnvironmentInfo(environment = ctx.attr.env),
     ]
+    if toolchain.simulator:
+        # The simulator is a service of the Mac, which cannot see into a sandbox.
+        providers.append(testing.ExecutionInfo({"no-sandbox": "1"}))
+    return providers
 
 kt_native_test = rule(
     implementation = _kt_native_test_impl,

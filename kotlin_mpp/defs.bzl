@@ -8,6 +8,7 @@ load("//kotlin_mpp/private/native:cinterop.bzl", _kt_native_cinterop = "kt_nativ
 load(
     "//kotlin_mpp/private/native:rules.bzl",
     _kt_native_binary = "kt_native_binary",
+    _kt_native_framework = "kt_native_framework",
     _kt_native_import = "kt_native_import",
     _kt_native_library = "kt_native_library",
     _kt_native_shared_library = "kt_native_shared_library",
@@ -23,6 +24,7 @@ kt_mpp_js_binary = _kt_mpp_js_binary
 kt_mpp_library = _kt_mpp_library
 kt_native_binary = _kt_native_binary
 kt_native_cinterop = _kt_native_cinterop
+kt_native_framework = _kt_native_framework
 kt_native_import = _kt_native_import
 kt_native_library = _kt_native_library
 kt_native_rust_interop = _kt_native_rust_interop

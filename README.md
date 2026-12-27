@@ -8,7 +8,7 @@ Bazel rules for Kotlin Multiplatform, using Kotlin 2.5.0 and Bazel 9.4.0.
 | --- | --- | --- |
 | JVM | `kt_mpp_library` | any `java_binary` / `java_test` |
 | JS | `kt_mpp_library` | `kt_mpp_js_binary` |
-| Native | `kt_mpp_library`, `kt_native_library`, `kt_native_import`, `kt_native_cinterop`, `kt_native_rust_interop` | `kt_native_binary`, `kt_native_shared_library`, `kt_android_aar`, `kt_native_test` |
+| Native | `kt_mpp_library`, `kt_native_library`, `kt_native_import`, `kt_native_cinterop`, `kt_native_rust_interop` | `kt_native_binary`, `kt_native_shared_library`, `kt_native_framework`, `kt_android_aar`, `kt_native_test` |
 
 `rules_kotlin` 2.5.0 has no multiplatform, JS or Native rules, so this repo calls the Kotlin
 compiler directly. JVM outputs provide `JavaInfo`, so `java_*` targets can depend on them.
@@ -52,15 +52,18 @@ and Windows x64. Each compiles libraries for every platform. Programs and tests 
 | Platform | On Linux x64 | On a Mac | On Windows x64 |
 | --- | --- | --- | --- |
 | `android_arm64`, `android_x64`, `android_arm32`, `android_x86` | programs | programs | programs |
+| `ios_arm64` (iPhone) | no | programs | no |
+| `ios_simulator_arm64` | no | programs, tests in the simulator | no |
 | `linux_x64` | programs, tests | programs | programs |
 | `linux_arm64` | programs, tests under QEMU | programs | programs |
 | `linux_arm32_hfp` (deprecated by Kotlin) | programs | programs | programs |
 | `macos_arm64` | no | programs, tests | no |
 | `mingw_x64` (Windows) | programs | programs | programs, tests |
 
-Linking for `macos_arm64` uses the Xcode of the Mac, version 15.4 or later.
+Linking for macOS and iOS uses the Xcode of the Mac, version 15.4 or later.
 
-"Programs" includes shared libraries (`kt_native_shared_library`).
+"Programs" includes shared libraries (`kt_native_shared_library`) and, for Apple platforms, frameworks
+(`kt_native_framework`).
 
 ### Dependencies that differ by OS
 
@@ -138,6 +141,26 @@ kt_android_aar(
 
 See [`examples/android`](examples/android) for a complete example. Its `run_on_device.sh` runs the test on an Android
 device or emulator.
+
+### iOS: calling Kotlin from Swift
+
+`kt_native_framework` links a framework, which Swift imports by its name:
+
+```starlark
+kt_native_framework(
+    name = "greeter_simulator",
+    framework_name = "Greeter",  # import Greeter
+    platform = "@rules_kotlin_mpp//kotlin_mpp/platforms:ios_simulator_arm64",
+    deps = [":greeter"],
+)
+```
+
+The framework is static unless you set `static = False`. Make one for `ios_arm64` and one for `ios_simulator_arm64`;
+there is no rule yet that joins them in an XCFramework. A `kt_native_test` for `ios_simulator_arm64` runs in the first
+iPhone simulator of the Mac. Libraries for iOS compile on every build machine, but linking needs a Mac.
+
+See [`examples/ios`](examples/ios) for a complete example. Its `run_swift.sh` calls the framework from a Swift program
+in the simulator.
 
 ### Calling C and C++
 

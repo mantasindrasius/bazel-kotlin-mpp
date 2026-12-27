@@ -105,7 +105,7 @@ def _link(ctx, info, output, produce, extra_args, extra_outputs = []):
     args = new_args(ctx)
     args.add("-target", toolchain.target)
     args.add("-produce", produce)
-    args.add("-output", output)
+    args.add_all("-output", [output], expand_directories = False)
     args.add("-Xinclude=" + info.klib.path)
     args.add_all(info.transitive_klibs, before_each = "-library")
     mode = ctx.var["COMPILATION_MODE"]
@@ -163,6 +163,27 @@ def link_native_shared(ctx, info, name, extra_args = []):
         extra_args = ["-linker-options", "-Wl,-z,max-page-size=16384"] + extra_args
     _link(ctx, info, library, "dynamic", extra_args, extra_outputs = [header])
     return library, header
+
+def link_native_framework(ctx, info, name, static, extra_args = []):
+    """Links a klib and its dependencies into an Apple framework for the target platform.
+
+    Args:
+        ctx: the rule context.
+        info: KtNativeInfo of the klib whose public declarations the framework exports.
+        name: the framework's name, which Swift imports.
+        static: whether the framework holds a static library.
+        extra_args: more compiler flags.
+
+    Returns:
+        The framework's directory, a File.
+    """
+    target = native_toolchain(ctx).target
+    if not target.startswith(("ios", "macos")):
+        fail("%s: a framework needs an Apple platform, not %s" % (ctx.label, target))
+    framework = ctx.actions.declare_directory("%s.frameworks/%s.framework" % (ctx.label.name, name))
+    if static:
+        extra_args = ["-Xstatic-framework"] + extra_args
+    return _link(ctx, info, framework, "framework", extra_args)
 
 def generate_cinterop(ctx, headers, compilation_context, static_libraries, linkopts, deps):
     """Generates a klib with Kotlin bindings for C headers.

@@ -1,0 +1,36 @@
+load("//kotlin_mpp:defs.bzl", "kt_native_framework", "kt_native_library", "kt_native_test")
+
+kt_native_library(
+    name = "greeter",
+    srcs = ["Greeter.kt"],
+    target_compatible_with = ["@platforms//os:ios"],
+)
+
+# Linking for iOS needs a Mac, so `bazel build //...` leaves out the targets below: they are manual.
+
+# For an iPhone.
+kt_native_framework(
+    name = "greeter_device",
+    framework_name = "Greeter",
+    platform = "//kotlin_mpp/platforms:ios_arm64",
+    tags = ["manual"],
+    deps = [":greeter"],
+)
+
+# For the simulator. run_swift.sh calls it from Swift.
+kt_native_framework(
+    name = "greeter_simulator",
+    framework_name = "Greeter",
+    platform = "//kotlin_mpp/platforms:ios_simulator_arm64",
+    tags = ["manual"],
+    deps = [":greeter"],
+)
+
+kt_native_test(
+    name = "greeter_test",
+    size = "small",
+    srcs = ["GreeterTest.kt"],
+    platform = "//kotlin_mpp/platforms:ios_simulator_arm64",
+    tags = ["manual"],
+    deps = [":greeter"],
+)
