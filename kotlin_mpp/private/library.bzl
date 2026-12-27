@@ -2,14 +2,16 @@
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("//kotlin_mpp/private/native:compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native")
-load(":common.bzl", "add_sources", "module_name", "new_args")
+load(":common.bzl", "SOURCE_FILES", "SRCJAR_ATTR", "add_sources", "module_name", "new_args", "unpack_srcjars")
 load(":providers.bzl", "KtMppInfo", "KtNativeInfo")
 
 _PLATFORMS = ["jvm", "js", "native"]
 _DEFAULT_PLATFORMS = ["jvm", "js"]
 
-def _compile_jvm(ctx):
-    deps = [d[JavaInfo] for d in ctx.attr.deps + ctx.attr.jvm_deps + [ctx.attr._stdlib_jvm]]
+def _compile_jvm(ctx, common_srcs):
+    srcs = unpack_srcjars(ctx, ctx.files.jvm_srcs, "jvm")
+    exports = [d[JavaInfo] for d in ctx.attr.jvm_exports]
+    deps = [d[JavaInfo] for d in ctx.attr.deps + ctx.attr.jvm_deps + [ctx.attr._stdlib_jvm]] + exports
     classpath = depset(transitive = [d.transitive_compile_time_jars for d in deps])
     jar = ctx.actions.declare_file(ctx.label.name + ".jar")
 
@@ -21,12 +23,12 @@ def _compile_jvm(ctx):
     args.add_joined("-classpath", classpath, join_with = ctx.configuration.host_path_separator)
     args.add("-d", jar)
     args.add_all(ctx.attr.kotlinc_opts)
-    add_sources(args, "jvm", ctx.files.common_srcs, ctx.files.jvm_srcs)
+    add_sources(args, "jvm", common_srcs, srcs)
 
     ctx.actions.run(
         executable = ctx.executable._kotlinc_jvm,
         arguments = [args],
-        inputs = depset(ctx.files.common_srcs + ctx.files.jvm_srcs, transitive = [classpath]),
+        inputs = depset(common_srcs + srcs, transitive = [classpath]),
         outputs = [jar],
         mnemonic = "KotlinMppJvm",
         progress_message = "Compiling Kotlin/JVM %{label}",
@@ -36,9 +38,11 @@ def _compile_jvm(ctx):
         # Not an ijar: ijar strips the bodies of Kotlin inline functions.
         compile_jar = jar,
         deps = deps,
+        exports = exports,
     )
 
-def _compile_js(ctx, dep_klibs):
+def _compile_js(ctx, common_srcs, dep_klibs):
+    srcs = unpack_srcjars(ctx, ctx.files.js_srcs, "js")
     klib = ctx.actions.declare_file(ctx.label.name + ".js.klib")
 
     args = new_args(ctx)
@@ -48,12 +52,12 @@ def _compile_js(ctx, dep_klibs):
     args.add("-Xir-module-name=" + module_name(ctx))
     args.add_joined("-libraries", dep_klibs, join_with = ctx.configuration.host_path_separator)
     args.add_all(ctx.attr.kotlinc_opts)
-    add_sources(args, "js", ctx.files.common_srcs, ctx.files.js_srcs)
+    add_sources(args, "js", common_srcs, srcs)
 
     ctx.actions.run(
         executable = ctx.executable._kotlinc_js,
         arguments = [args],
-        inputs = depset(ctx.files.common_srcs + ctx.files.js_srcs, transitive = [dep_klibs]),
+        inputs = depset(common_srcs + srcs, transitive = [dep_klibs]),
         outputs = [klib],
         mnemonic = "KotlinMppJs",
         progress_message = "Compiling Kotlin/JS %{label}",
@@ -76,13 +80,14 @@ def _kt_mpp_library_impl(ctx):
         if p in platforms and not srcs and not ctx.files.common_srcs:
             fail("no sources for platform %r" % p)
 
+    common_srcs = unpack_srcjars(ctx, ctx.files.common_srcs, "common")
     providers = []
     groups = {}
     js_klib = None
     js_klibs = depset()
 
     if "jvm" in platforms:
-        jar, java_info = _compile_jvm(ctx)
+        jar, java_info = _compile_jvm(ctx, common_srcs)
         providers.append(java_info)
         groups["jvm"] = depset([jar])
     if "js" in platforms:
@@ -90,15 +95,15 @@ def _kt_mpp_library_impl(ctx):
             ctx.files._stdlib_js,
             transitive = [d[KtMppInfo].transitive_js_klibs for d in ctx.attr.deps],
         )
-        js_klib = _compile_js(ctx, dep_klibs)
+        js_klib = _compile_js(ctx, common_srcs, dep_klibs)
         js_klibs = depset([js_klib], transitive = [dep_klibs])
         groups["js"] = depset([js_klib])
     if "native" in platforms:
         native_info = compile_native(
             ctx,
-            srcs = ctx.files.native_srcs,
+            srcs = unpack_srcjars(ctx, ctx.files.native_srcs, "native"),
             deps = [d[KtNativeInfo] for d in ctx.attr.deps + ctx.attr.native_deps],
-            common_srcs = ctx.files.common_srcs,
+            common_srcs = common_srcs,
         )
         providers.append(native_info)
         groups["native"] = depset([native_info.klib])
@@ -118,12 +123,16 @@ Targets including `jvm` provide JavaInfo, so java_* and rules_kotlin targets can
 Targets including `native` are compiled for the build's target platform and provide KtNativeInfo, so kt_native_*
 targets can depend on them.
 Build a single platform with `--output_groups=jvm`, `--output_groups=js` or `--output_groups=native`.""",
-    attrs = KONAN_LAUNCHER_ATTR | {
-        "common_srcs": attr.label_list(allow_files = [".kt"]),
+    attrs = KONAN_LAUNCHER_ATTR | SRCJAR_ATTR | {
+        "common_srcs": attr.label_list(allow_files = SOURCE_FILES),
         "deps": attr.label_list(providers = [KtMppInfo], doc = "Multiplatform dependencies."),
-        "js_srcs": attr.label_list(allow_files = [".kt"]),
+        "js_srcs": attr.label_list(allow_files = SOURCE_FILES),
         "jvm_deps": attr.label_list(providers = [JavaInfo], doc = "JVM-only dependencies."),
-        "jvm_srcs": attr.label_list(allow_files = [".kt"]),
+        "jvm_exports": attr.label_list(
+            doc = "JVM-only dependencies that targets depending on this one can use too.",
+            providers = [JavaInfo],
+        ),
+        "jvm_srcs": attr.label_list(allow_files = SOURCE_FILES),
         "jvm_target": attr.string(default = "17"),
         "kotlinc_opts": attr.string_list(doc = "Extra flags for every platform's compiler."),
         "module_name": attr.string(doc = "The module name. Derived from the label by default."),
@@ -131,7 +140,7 @@ Build a single platform with `--output_groups=jvm`, `--output_groups=js` or `--o
             doc = "Native-only dependencies. Use `select()` for dependencies that differ by OS.",
             providers = [KtNativeInfo],
         ),
-        "native_srcs": attr.label_list(allow_files = [".kt"]),
+        "native_srcs": attr.label_list(allow_files = SOURCE_FILES),
         "platforms": attr.string_list(default = _DEFAULT_PLATFORMS, doc = "Any of `jvm`, `js` and `native`."),
         "_kotlinc_js": attr.label(default = ":kotlinc_js", executable = True, cfg = "exec"),
         "_kotlinc_jvm": attr.label(default = ":kotlinc_jvm", executable = True, cfg = "exec"),

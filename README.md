@@ -28,6 +28,7 @@ kt_mpp_library(
 
 - `platforms` defaults to `["jvm", "js"]`; add `"native"` for Kotlin/Native. A library's `deps` must cover all of its platforms.
 - `--output_groups=jvm`, `js` or `native` builds a single platform.
+- All source attributes take `.srcjar` files too, so a code generator's output can be compiled.
 
 See [`examples/greeting`](examples/greeting) for a complete example.
 
@@ -248,6 +249,32 @@ A linker leaves out code that nothing refers to, also when that code registers i
 - C++: set `alwayslink = True` on the `cc_library`.
 - Rust: keep the `ctor` function in the crate of the `rust_static_library`. A crate that only registers itself is left
   out, unless the main crate calls a function of it that is marked `#[inline(never)]`.
+
+## Protobuf
+
+`kt_jvm_proto_library` generates Kotlin builders for the messages of a `proto_library`, for use on the JVM:
+
+```starlark
+load("@rules_kotlin_mpp//kotlin_mpp:proto.bzl", "kt_jvm_proto_library")
+
+kt_jvm_proto_library(
+    name = "person_kt_proto",
+    deps = [":person_proto"],  # a proto_library
+)
+```
+
+- Depend on it through `jvm_deps`. It brings the Java messages with it, so `person { name = "Ada" }` makes a `Person`.
+- The builders cover the `.proto` files of `deps` only. Add a target for each `proto_library` whose builders you use.
+- The runtime is built from the sources of your `protobuf` module, so the two always have the same version.
+
+protobuf compiles `protoc` from source unless `.bazelrc` has this line:
+
+```
+common --@protobuf//bazel/toolchains:prefer_prebuilt_protoc
+```
+
+It needs `bazel_dep(name = "protobuf", ...)` in your `MODULE.bazel`, as `proto_library` does.
+See [`examples/proto`](examples/proto).
 
 ## Build and test
 

@@ -4,6 +4,7 @@ load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive", "http_file"
 load("//kotlin_mpp/private:versions.bzl", "KOTLIN_VERSION")
 load("//kotlin_mpp/private/native:klib_repository.bzl", "klib_repository", "klib_url_path")
 load("//kotlin_mpp/private/native:targets.bzl", "KONAN_DEPS", "KONAN_HOSTS")
+load("//kotlin_mpp/private/proto:protobuf_kotlin_repository.bzl", "protobuf_kotlin_repository")
 
 _COMPILER_SHA256 = "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27"
 
@@ -35,6 +36,7 @@ def _kotlin_mpp_impl(module_ctx):
         strip_prefix = "kotlinc",
         urls = ["https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-compiler-{v}.zip".format(v = KOTLIN_VERSION)],
     )
+    protobuf_kotlin_repository(name = "kotlin_mpp_protobuf_kotlin")
     for host, info in KONAN_HOSTS.items():
         http_archive(
             name = "kotlin_native_dist_" + host,

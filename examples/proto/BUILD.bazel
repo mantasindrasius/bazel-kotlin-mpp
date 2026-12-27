@@ -1,0 +1,44 @@
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+load("@rules_java//java:defs.bzl", "java_test")
+load("//kotlin_mpp:defs.bzl", "kt_mpp_library")
+load("//kotlin_mpp:proto.bzl", "kt_jvm_proto_library")
+
+proto_library(
+    name = "address_proto",
+    srcs = ["address.proto"],
+)
+
+proto_library(
+    name = "person_proto",
+    srcs = ["person.proto"],
+    deps = [":address_proto"],
+)
+
+kt_jvm_proto_library(
+    name = "address_kt_jvm_proto",
+    deps = [":address_proto"],
+)
+
+kt_jvm_proto_library(
+    name = "person_kt_jvm_proto",
+    deps = [":person_proto"],
+)
+
+kt_mpp_library(
+    name = "kt_jvm_proto_test_lib",
+    testonly = True,
+    jvm_deps = [
+        ":address_kt_jvm_proto",
+        ":person_kt_jvm_proto",
+    ],
+    jvm_srcs = ["test/PersonTest.kt"],
+    platforms = ["jvm"],
+)
+
+java_test(
+    name = "kt_jvm_proto_test",
+    size = "small",
+    main_class = "example.proto.PersonTestKt",
+    use_testrunner = False,
+    runtime_deps = [":kt_jvm_proto_test_lib"],
+)

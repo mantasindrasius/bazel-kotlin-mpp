@@ -1,9 +1,10 @@
 """The kt_native_* rules."""
 
+load("//kotlin_mpp/private:common.bzl", "SOURCE_FILES", "SRCJAR_ATTR", "unpack_srcjars")
 load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo", "KtNativeSharedLibraryInfo")
 load(":compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native", "link_native", "link_native_framework", "link_native_shared", "native_toolchain")
 
-_COMMON_ATTRS = KONAN_LAUNCHER_ATTR | {
+_COMMON_ATTRS = KONAN_LAUNCHER_ATTR | SRCJAR_ATTR | {
     "associates": attr.label_list(
         doc = "Dependencies whose `internal` declarations are visible, e.g. the library a test covers.",
         providers = [KtNativeInfo],
@@ -15,7 +16,7 @@ _COMMON_ATTRS = KONAN_LAUNCHER_ATTR | {
     ),
     "kotlinc_opts": attr.string_list(doc = "Extra flags for compiling the sources."),
     "module_name": attr.string(doc = "The module name. Derived from the label by default."),
-    "srcs": attr.label_list(allow_files = [".kt"]),
+    "srcs": attr.label_list(allow_files = SOURCE_FILES),
 }
 
 _LINKED_ATTRS = _COMMON_ATTRS | {
@@ -53,9 +54,9 @@ def _kt_native_library_impl(ctx):
         fail("%s has no sources" % ctx.label)
     info = compile_native(
         ctx,
-        srcs = ctx.files.srcs,
+        srcs = unpack_srcjars(ctx, ctx.files.srcs, "srcs"),
         deps = _infos(ctx.attr.deps),
-        common_srcs = ctx.files.common_srcs,
+        common_srcs = unpack_srcjars(ctx, ctx.files.common_srcs, "common"),
         associates = _infos(ctx.attr.associates),
     )
     return [info, DefaultInfo(files = depset([info.klib]), runfiles = _runfiles(ctx))]
@@ -65,7 +66,7 @@ kt_native_library = rule(
     doc = "Compiles Kotlin sources to a klib for the target platform.",
     attrs = _COMMON_ATTRS | {
         "common_srcs": attr.label_list(
-            allow_files = [".kt"],
+            allow_files = SOURCE_FILES,
             doc = "Sources with `expect` declarations, which `srcs` implements.",
         ),
     },
@@ -76,7 +77,12 @@ kt_native_library = rule(
 def _main_info(ctx, holds):
     """Returns the library to link: the one compiled from srcs, or else the only dependency."""
     if ctx.files.srcs:
-        return compile_native(ctx, ctx.files.srcs, _infos(ctx.attr.deps), associates = _infos(ctx.attr.associates))
+        return compile_native(
+            ctx,
+            unpack_srcjars(ctx, ctx.files.srcs, "srcs"),
+            _infos(ctx.attr.deps),
+            associates = _infos(ctx.attr.associates),
+        )
     if len(ctx.attr.deps) != 1:
         fail("%s: without srcs, deps must be the one library that holds %s" % (ctx.label, holds))
     return ctx.attr.deps[0][KtNativeInfo]
