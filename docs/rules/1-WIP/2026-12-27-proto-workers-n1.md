@@ -10,7 +10,7 @@
 ## Workflow
 
 - [wf 1] ✅ 2026-12-27 `/plan-red` Plan — changeset, initial discovery · this file; PRD: none, `README.md` is the user documentation
-- [wf 2] ⬜ `/plan-red` Red — acceptance tests, committed ·
+- [wf 2] ✅ 2026-12-27 `/plan-red` Red — acceptance tests, committed · `srcjar_test` fails: the rule rejects `.srcjar`; `kt_jvm_proto_test` fails: `proto.bzl` does not exist
 - [wf 3] ⬜ `/green` Green — implement until every red test passes ·
 - [wf 4] ⬜ `/pr-wrap` Wrap — validate, clean up, verification, docs ·
   - [ ] Verification executed — result recorded
@@ -50,7 +50,7 @@ Accept `.srcjar` files as sources of `kt_mpp_library`, and add `kt_jvm_proto_lib
 
 ## Stack Context
 
-**Streak**: `#proto-workers` — node **n1 (stack a)** of 8 · #pending
+**Streak**: `#proto-workers` — node **n1 (stack a)** of 8 · [#17](https://github.com/mantasindrasius/bazel-kotlin-mpp/pull/17)
 **Stack**: `a` — **n1** · n3 · n4 · n6 · n7 · n8 (position 1 of 6)
 **Branch**: `pr-1-proto-workers` · **Base**: `master`
 **Successor**: `pr-3-proto-workers`

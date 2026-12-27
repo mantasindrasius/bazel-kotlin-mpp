@@ -1,0 +1,43 @@
+load("@rules_java//java:defs.bzl", "java_test")
+load("//kotlin_mpp:defs.bzl", "kt_mpp_library")
+load(":generate.bzl", "generated_srcjar")
+
+generated_srcjar(
+    name = "colors",
+    srcs = ["Colors.kt"],
+)
+
+generated_srcjar(
+    name = "paint_jvm",
+    srcs = ["PaintJvm.kt"],
+)
+
+# A srcjar of common sources and one of a platform's sources, next to a plain file.
+kt_mpp_library(
+    name = "paints",
+    common_srcs = [":colors"],
+    js_srcs = ["PaintJs.kt"],
+    jvm_srcs = [":paint_jvm"],
+    native_srcs = ["PaintNative.kt"],
+    platforms = [
+        "js",
+        "jvm",
+        "native",
+    ],
+)
+
+kt_mpp_library(
+    name = "srcjar_test_lib",
+    testonly = True,
+    jvm_srcs = ["SrcjarTest.kt"],
+    platforms = ["jvm"],
+    deps = [":paints"],
+)
+
+java_test(
+    name = "srcjar_test",
+    size = "small",
+    main_class = "example.srcjar.SrcjarTestKt",
+    use_testrunner = False,
+    runtime_deps = [":srcjar_test_lib"],
+)
