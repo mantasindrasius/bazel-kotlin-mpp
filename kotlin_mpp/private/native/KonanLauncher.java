@@ -14,10 +14,13 @@ import java.util.List;
  *
  * <p>Usage: {@code KonanLauncher <tool> <konan home> <name>=<dir>... -- <tool arguments>}
  *
+ * <p>With {@code --persistent_worker} as the last argument, konanc runs as a Bazel persistent worker.
+ *
  * <p>The compiler wants its LLVM, sysroots and so on in one data directory, and downloads what is missing. Bazel
  * fetched them as separate repositories, so this links them into a temporary data directory and turns downloads off.
  */
 public final class KonanLauncher {
+  private static final String KONANC = "org.jetbrains.kotlin.cli.bc.K2Native";
   private static final boolean WINDOWS = System.getProperty("os.name").startsWith("Windows");
 
   public static void main(String[] args) throws Exception {
@@ -44,7 +47,10 @@ public final class KonanLauncher {
     toolArgs.add(tool);
     addOption(toolArgs, "-Xoverride-konan-properties", "airplaneMode=true");
     addOption(toolArgs, "-Xkonan-data-dir", data.toString());
-    toolArgs.addAll(Arrays.asList(args).subList(end + 1, args.length));
+    toolArgs.addAll(KotlincWorker.expand(Arrays.asList(args).subList(end + 1, args.length)));
+    if (toolArgs.get(toolArgs.size() - 1).equals("--persistent_worker")) {
+      System.exit(KotlincWorker.run(KONANC, toolArgs.subList(1, toolArgs.size()), System.err));
+    }
     Class.forName("org.jetbrains.kotlin.cli.utilities.MainKt")
         .getMethod("main", String[].class)
         .invoke(null, (Object) toolArgs.toArray(new String[0]));

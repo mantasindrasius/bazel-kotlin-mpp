@@ -16,6 +16,7 @@ java_library(
     name = "konan_launcher",
     srcs = ["KonanLauncher.java"],
     visibility = ["//visibility:public"],
+    deps = ["//kotlin_mpp/private:kotlinc_worker"],
 )
 
 kt_native_toolchains(name = "toolchain")

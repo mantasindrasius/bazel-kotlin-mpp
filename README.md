@@ -335,12 +335,11 @@ node bazel-bin/examples/greeting/app_js/app_js.js
 node bazel-bin/examples/proto/wire_js/wire_js.js
 ```
 
-The Kotlin/JVM and Kotlin/JS compilers and the Kotlin/JS linker run as Bazel persistent workers. Bazel keeps processes
-of `kotlinc_jvm` and `kotlinc_js` and sends each action to one of them, instead of starting a Java process for every
-action. A worker runs one request at a time. Each request compiles in that process with a new compiler instance, and the
-compiler's messages come back in the action's output. To run these actions without workers, pass
-`--strategy=KotlinMppJvm=sandboxed --strategy=KotlinMppJs=sandboxed --strategy=KotlinMppJsLink=sandboxed` to Bazel, or
-`local` on Windows.
+The compilers for JVM, JS and Native, and the Kotlin/JS linker, run as Bazel persistent workers: Bazel keeps their
+processes and sends each action to one of them, instead of starting a Java process for every action. A worker runs one
+request at a time, with a new compiler instance. Linking Kotlin/Native and generating C bindings do not use workers. To
+turn workers off, pass `--strategy=<mnemonic>=sandboxed` to Bazel, or `local` on Windows, for `KotlinMppJvm`,
+`KotlinMppJs`, `KotlinMppJsLink` and `KotlinNativeCompile`.
 
 CI (`.github/workflows/ci.yml`) runs the build, the tests and `bazel run //:buildifier.check` on every pull request
 that is not a draft. `bazel run //:buildifier` fixes formatting.
