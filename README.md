@@ -277,6 +277,31 @@ common --@protobuf//bazel/toolchains:prefer_prebuilt_protoc
 
 It needs `bazel_dep(name = "protobuf", ...)` in your `MODULE.bazel`, as `proto_library` does.
 
+### gRPC on the JVM
+
+`kt_jvm_grpc_library` generates coroutine clients and servers, as [grpc-kotlin](https://github.com/grpc/grpc-kotlin) does:
+
+```starlark
+load("@rules_kotlin_mpp//kotlin_mpp:proto.bzl", "kt_jvm_grpc_library", "kt_jvm_proto_library")
+
+kt_jvm_proto_library(
+    name = "greeter_kt_proto",
+    deps = [":greeter_proto"],
+)
+
+kt_jvm_grpc_library(
+    name = "greeter_kt_grpc",
+    srcs = [":greeter_proto"],
+    deps = [":greeter_kt_proto"],
+)
+```
+
+- It brings grpc-java 1.86.0, grpc-kotlin 1.5.0 and coroutines. In a workspace that has its own, name them in `runtime`,
+  so that a program does not get two versions.
+- It brings no network transport. Add `@rules_kotlin_mpp//kotlin_mpp/grpc:netty` to `jvm_deps`, or use another one.
+
+See [`examples/grpc`](examples/grpc).
+
 ### Messages in common code
 
 `kt_mpp_proto_library` generates messages for common code, with [Square Wire](https://square.github.io/wire/) 7.2.2:

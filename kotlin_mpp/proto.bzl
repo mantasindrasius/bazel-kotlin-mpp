@@ -1,6 +1,7 @@
 """Public API for protobuf. A load of this file, and of no other, brings in the protobuf module."""
 
 load("@protobuf//bazel:java_proto_library.bzl", "java_proto_library")
+load("@rules_java//java:defs.bzl", "java_library")
 load("//kotlin_mpp/private:library.bzl", "kt_mpp_library")
 load("//kotlin_mpp/private/proto:srcjar.bzl", "proto_srcjar")
 load("//kotlin_mpp/private/proto:wire.bzl", "wire_srcjar")
@@ -67,5 +68,43 @@ def kt_mpp_proto_library(name, srcs, generator, deps = [], **kwargs):
         name = name,
         common_srcs = [":%s_srcjar" % name],
         deps = deps + [Label("@kotlin_mpp_wire_runtime")],
+        **kwargs,
+    )
+
+def kt_jvm_grpc_library(name, srcs, deps, runtime = None, **kwargs):
+    """Coroutine clients and servers for the gRPC services of a proto_library, on the JVM.
+
+    The target exports `deps`, the Java classes of the services, and the libraries of gRPC. It brings no network transport:
+    add `//kotlin_mpp/grpc:netty` or another one.
+
+    Args:
+        name: the target's name.
+        srcs: proto_library targets.
+        deps: the kt_jvm_proto_library or java_proto_library targets for `srcs`.
+        runtime: the libraries of grpc-java, grpc-kotlin and coroutines, for a workspace that has its own.
+        **kwargs: passed to kt_mpp_library, e.g. `visibility`.
+    """
+    common = {k: v for k, v in kwargs.items() if k in _COMMON_ATTRS}
+    runtime = runtime or [Label("//kotlin_mpp/grpc:runtime")]
+    for language in ["java", "kotlin"]:
+        proto_srcjar(
+            name = "%s_%s_srcjar" % (name, language),
+            generator = Label("//kotlin_mpp/private/proto:grpc_%s_generator" % language),
+            visibility = ["//visibility:private"],
+            deps = srcs,
+            **common,
+        )
+    java_library(
+        name = name + "_java",
+        srcs = [":%s_java_srcjar" % name],
+        visibility = ["//visibility:private"],
+        deps = deps + runtime,
+        **common,
+    )
+    kt_mpp_library(
+        name = name,
+        jvm_exports = deps + runtime + [":%s_java" % name],
+        jvm_srcs = [":%s_kotlin_srcjar" % name],
+        platforms = ["jvm"],
         **kwargs,
     )
