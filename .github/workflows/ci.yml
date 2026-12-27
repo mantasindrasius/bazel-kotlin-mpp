@@ -68,6 +68,7 @@ jobs:
               //examples/rust:app_linux_arm64 //examples/rust:app_linux_x64 //examples/rust:app_mingw_x64
               //examples/ctor:app_cc_linux_x64 //examples/ctor:app_cc_mingw_x64
               //examples/ctor:app_rust_linux_x64 //examples/ctor:app_rust_mingw_x64
+              //examples/embedded_js:embedded_js_device //examples/embedded_js:embedded_js_simulator
           - name: Windows
             os: windows-2025
             build: ""
@@ -99,11 +100,13 @@ jobs:
 
       - name: Test in the iOS simulator
         if: ${{ !cancelled() && runner.os == 'macOS' }}
-        run: bazel test --config=ci //examples/ios:greeter_test
+        run: bazel test --config=ci //examples/ios:greeter_test //examples/embedded_js:ios_test
 
       - name: Call Kotlin from Swift in the iOS simulator
         if: ${{ !cancelled() && runner.os == 'macOS' }}
-        run: examples/ios/run_swift.sh
+        run: |
+          examples/ios/run_swift.sh
+          examples/ios/run_swift.sh //examples/embedded_js:embedded_js_simulator examples/embedded_js/test/main.swift
 
       # The C++ compiler of Xcode builds the library, as in a workspace without toolchains of its own.
       - name: Test C and Rust interop on this machine
@@ -111,6 +114,7 @@ jobs:
         run: >-
           bazel test --config=ci --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=0 //examples/cinterop:words_test
           //examples/rust:words_test //examples/ctor:formats_test_cc //examples/ctor:formats_test_rust
+          //examples/embedded_js:jvm_test
 
   android:
     name: Kotlin/Native on Android
@@ -139,4 +143,7 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
-          script: examples/android/run_on_device.sh
+          # The action runs each line in a shell of its own, so a command cannot span lines.
+          script: |
+            examples/android/run_on_device.sh
+            examples/android/run_on_device.sh examples/embedded_js embedded_js_android device_test embedded_js example.embeddedjs.EmbeddedJsJvmTestKt

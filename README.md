@@ -162,6 +162,15 @@ iPhone simulator of the Mac. Libraries for iOS compile on every build machine, b
 See [`examples/ios`](examples/ios) for a complete example. Its `run_swift.sh` calls the framework from a Swift program
 in the simulator.
 
+### Kotlin/JS inside an app
+
+[`examples/embedded_js`](examples/embedded_js) runs Kotlin/JS inside a mobile app, called from Kotlin/Native. The script
+is a constant in the native library. No rule is specific to this: the example combines the ones above and below.
+
+- Android: Kotlin/JVM calls Kotlin/Native through JNI, which runs the script in
+  [QuickJS](https://github.com/quickjs-ng/quickjs). A `java_test` takes the same path on a desktop JVM.
+- iOS: Swift calls Kotlin/Native, which runs the script in JavaScriptCore, a part of iOS.
+
 ### Calling C and C++
 
 `kt_native_cinterop` makes a `cc_library` callable from Kotlin. Bazel builds the library, and all it depends on, for the
@@ -190,6 +199,9 @@ has no library for them. [`examples/cinterop`](examples/cinterop) gets its toolc
 [`bazel_cc_hermetic`](https://github.com/mantasindrasius/bazel-cc-hermetic), set up in [`MODULE.bazel`](MODULE.bazel)
 with the clang and system libraries that Kotlin/Native itself uses. It has no compiler
 that runs on Windows. The bindings for `macos_arm64` can be generated only on a Mac.
+
+A shared library, such as the one in an AAR, needs C and C++ code compiled with `-fPIC`. Set it in the toolchain's flags
+if the toolchain does not tell Bazel that it supports it (`supports_pic`), as `bazel_cc_hermetic` does not.
 
 ### Calling Rust
 

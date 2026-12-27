@@ -21,7 +21,7 @@ internal class JsContext {
     }
 
     fun call(function: String, vararg arguments: String): String = memScoped {
-        val result = js_call(context, function, arguments.size, arguments.toCStringArray(this))
+        val result = js_call(context, function, arguments.size, arguments.toList().toCStringArray(this))
         checkNotNull(result) { failure() }.toKString().also { js_free_string(context, result) }
     }
 
