@@ -1,0 +1,17 @@
+load("@rules_java//java:defs.bzl", "java_import")
+
+package(default_visibility = ["//visibility:public"])
+
+# What the code of kt_jvm_grpc_library needs. protobuf itself comes from the workspace's `protobuf` module.
+java_import(
+    name = "runtime",
+    jars = ["@kotlin_mpp_grpc//:jars"],
+    runtime_deps = ["@protobuf//java/core"],
+)
+
+# A network transport.
+java_import(
+    name = "netty",
+    jars = ["@kotlin_mpp_grpc_netty//:jars"],
+    deps = [":runtime"],
+)

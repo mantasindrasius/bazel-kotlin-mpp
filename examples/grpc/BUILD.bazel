@@ -1,0 +1,46 @@
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+load("@rules_java//java:defs.bzl", "java_test")
+load("//kotlin_mpp:defs.bzl", "kt_mpp_library")
+load("//kotlin_mpp:proto.bzl", "kt_jvm_grpc_library", "kt_jvm_proto_library")
+
+proto_library(
+    name = "greeter_proto",
+    srcs = ["greeter.proto"],
+)
+
+kt_jvm_proto_library(
+    name = "greeter_kt_jvm_proto",
+    deps = [":greeter_proto"],
+)
+
+kt_jvm_grpc_library(
+    name = "greeter_kt_jvm_grpc",
+    srcs = [":greeter_proto"],
+    deps = [":greeter_kt_jvm_proto"],
+)
+
+kt_mpp_library(
+    name = "greeter_server",
+    jvm_deps = [
+        ":greeter_kt_jvm_grpc",
+        "//kotlin_mpp/grpc:netty",
+    ],
+    jvm_srcs = ["jvm/GreeterServer.kt"],
+    platforms = ["jvm"],
+)
+
+kt_mpp_library(
+    name = "jvm_test_lib",
+    testonly = True,
+    jvm_srcs = ["jvm/GreeterTest.kt"],
+    platforms = ["jvm"],
+    deps = [":greeter_server"],
+)
+
+java_test(
+    name = "jvm_test",
+    size = "small",
+    main_class = "example.grpc.GreeterTestKt",
+    use_testrunner = False,
+    runtime_deps = [":jvm_test_lib"],
+)

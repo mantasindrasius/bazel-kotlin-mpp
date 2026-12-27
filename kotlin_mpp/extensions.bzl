@@ -5,6 +5,7 @@ load("//kotlin_mpp/private:library_repository.bzl", "published_library")
 load("//kotlin_mpp/private:versions.bzl", "KOTLIN_VERSION")
 load("//kotlin_mpp/private/native:klib_repository.bzl", "klib_repository", "klib_url_path")
 load("//kotlin_mpp/private/native:targets.bzl", "KONAN_DEPS", "KONAN_HOSTS")
+load("//kotlin_mpp/private/proto:grpc_versions.bzl", "grpc_repositories")
 load("//kotlin_mpp/private/proto:protobuf_kotlin_repository.bzl", "protobuf_kotlin_repository")
 load("//kotlin_mpp/private/proto:wire_versions.bzl", "wire_repositories")
 
@@ -40,6 +41,7 @@ def _kotlin_mpp_impl(module_ctx):
     )
     protobuf_kotlin_repository(name = "kotlin_mpp_protobuf_kotlin")
     wire_repositories()
+    grpc_repositories()
     for host, info in KONAN_HOSTS.items():
         http_archive(
             name = "kotlin_native_dist_" + host,

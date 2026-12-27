@@ -1,6 +1,7 @@
 load("@protobuf//bazel/toolchains:proto_lang_toolchain.bzl", "proto_lang_toolchain")
 load("@rules_java//java:defs.bzl", "java_binary", "java_import")
 load("//kotlin_mpp:defs.bzl", "kt_mpp_library")
+load(":prebuilt_tool.bzl", "prebuilt_tool")
 load(":srcjar.bzl", "proto_srcjar")
 
 # protoc's own generator of builders for the Java messages.
@@ -51,4 +52,46 @@ java_binary(
 java_import(
     name = "wire_compiler_jar",
     jars = ["@kotlin_mpp_wire_compiler//file"],
+)
+
+prebuilt_tool(
+    name = "grpc_java_plugin",
+    src = select({
+        "//kotlin_mpp/platforms:is_linux_x64": "@kotlin_mpp_grpc_java_generator_linux_x64//:protoc-gen-grpc-java.exe",
+        "//kotlin_mpp/platforms:is_macos_arm64": "@kotlin_mpp_grpc_java_generator_macos_arm64//:protoc-gen-grpc-java.exe",
+        "//kotlin_mpp/platforms:is_mingw_x64": "@kotlin_mpp_grpc_java_generator_mingw_x64//:protoc-gen-grpc-java.exe",
+    }),
+)
+
+proto_lang_toolchain(
+    name = "grpc_java_generator",
+    command_line = "--grpc-java_out=$(OUT)",
+    mnemonic = "KotlinMppGrpcJava",
+    output_files = "single",
+    plugin = ":grpc_java_plugin",
+    plugin_format_flag = "--plugin=protoc-gen-grpc-java=%s",
+    progress_message = "Generating gRPC for Java for %{label}",
+    visibility = ["//visibility:public"],
+)
+
+java_binary(
+    name = "grpc_kotlin_plugin",
+    main_class = "io.grpc.kotlin.generator.GeneratorRunner",
+    runtime_deps = [":grpc_kotlin_plugin_jar"],
+)
+
+java_import(
+    name = "grpc_kotlin_plugin_jar",
+    jars = ["@kotlin_mpp_grpc_kotlin_generator//:jars"],
+)
+
+proto_lang_toolchain(
+    name = "grpc_kotlin_generator",
+    command_line = "--grpckt_out=$(OUT)",
+    mnemonic = "KotlinMppGrpcKotlin",
+    output_files = "single",
+    plugin = ":grpc_kotlin_plugin",
+    plugin_format_flag = "--plugin=protoc-gen-grpckt=%s",
+    progress_message = "Generating gRPC for Kotlin/JVM for %{label}",
+    visibility = ["//visibility:public"],
 )
