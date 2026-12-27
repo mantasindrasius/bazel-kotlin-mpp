@@ -1,7 +1,7 @@
 load("@protobuf//bazel:proto_library.bzl", "proto_library")
-load("@rules_java//java:defs.bzl", "java_test")
-load("//kotlin_mpp:defs.bzl", "kt_mpp_library")
-load("//kotlin_mpp:proto.bzl", "kt_jvm_grpc_library", "kt_jvm_proto_library")
+load("@rules_java//java:defs.bzl", "java_binary", "java_test")
+load("//kotlin_mpp:defs.bzl", "kt_mpp_library", "kt_native_test")
+load("//kotlin_mpp:proto.bzl", "kt_jvm_grpc_library", "kt_jvm_proto_library", "kt_mpp_proto_library")
 
 proto_library(
     name = "greeter_proto",
@@ -43,4 +43,83 @@ java_test(
     main_class = "example.grpc.GreeterTestKt",
     use_testrunner = False,
     runtime_deps = [":jvm_test_lib"],
+)
+
+# Wire has clients only. Its network client is for the JVM; other platforms need one of your own.
+kt_mpp_proto_library(
+    name = "greeter_wire",
+    srcs = [":greeter_proto"],
+    generator = "wire",
+    grpc = True,
+    platforms = [
+        "jvm",
+        "js",
+        "native",
+    ],
+)
+
+# The messages of the same file, without the clients and the libraries of gRPC.
+kt_mpp_proto_library(
+    name = "greeter_messages_wire",
+    srcs = [":greeter_proto"],
+    generator = "wire",
+    platforms = [
+        "jvm",
+        "js",
+        "native",
+    ],
+)
+
+kt_mpp_library(
+    name = "wire_greeter",
+    common_srcs = ["common/WireGreeter.kt"],
+    platforms = [
+        "jvm",
+        "js",
+        "native",
+    ],
+    deps = [":greeter_wire"],
+)
+
+kt_mpp_library(
+    name = "greeter_server_main_lib",
+    jvm_srcs = ["jvm/ServeGreeter.kt"],
+    platforms = ["jvm"],
+    deps = [":greeter_server"],
+)
+
+java_binary(
+    name = "greeter_server_main",
+    main_class = "example.grpc.ServeGreeterKt",
+    runtime_deps = [":greeter_server_main_lib"],
+)
+
+kt_mpp_library(
+    name = "wire_jvm_test_lib",
+    testonly = True,
+    jvm_srcs = ["jvm/WireGreeterTest.kt"],
+    platforms = ["jvm"],
+    deps = [
+        ":greeter_wire",
+        ":wire_greeter",
+    ],
+)
+
+java_test(
+    name = "wire_jvm_test",
+    size = "small",
+    data = [":greeter_server_main"],
+    main_class = "example.grpc.wire.WireGreeterTestKt",
+    use_testrunner = False,
+    runtime_deps = [":wire_jvm_test_lib"],
+)
+
+kt_native_test(
+    name = "wire_native_test",
+    size = "small",
+    srcs = ["native/WireGreeterTest.kt"],
+    deps = [
+        ":greeter_wire",
+        ":wire_greeter",
+    ],
 )
