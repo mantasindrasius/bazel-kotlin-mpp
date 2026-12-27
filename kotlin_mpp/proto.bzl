@@ -44,7 +44,7 @@ def kt_jvm_proto_library(name, deps, java_deps = None, **kwargs):
         **kwargs,
     )
 
-def kt_mpp_proto_library(name, srcs, generator, deps = [], plugins = [], **kwargs):
+def kt_mpp_proto_library(name, srcs, generator, grpc = False, deps = [], plugins = [], **kwargs):
     """Kotlin messages for the .proto files of a proto_library, for common code.
 
     Args:
@@ -54,6 +54,8 @@ def kt_mpp_proto_library(name, srcs, generator, deps = [], plugins = [], **kwarg
             `wire`: Square Wire. It targets JVM, JS, iOS, macOS, Linux (not 32-bit) and Windows, and reads proto2 and proto3
             files, but not editions.
             `kotlinx_rpc`: kotlinx-rpc, a pre-release. It targets JVM, iOS, macOS and Linux (not 32-bit).
+        grpc: whether to generate clients for the gRPC services too. Only with `wire`. Wire's network client is for the JVM;
+            on other platforms, pass a `GrpcClient` of your own. It has no library for Linux arm64.
         deps: the kt_mpp_proto_library targets for the dependencies of `srcs`, made with the same generator. The well-known
             types of protobuf need none.
         plugins: more compiler plugins.
@@ -62,14 +64,17 @@ def kt_mpp_proto_library(name, srcs, generator, deps = [], plugins = [], **kwarg
     common = {k: v for k, v in kwargs.items() if k in _COMMON_ATTRS}
     srcjar = name + "_srcjar"
     if generator == "wire":
-        runtime = Label("@kotlin_mpp_wire_runtime")
+        runtime = Label("@kotlin_mpp_wire_grpc_client" if grpc else "@kotlin_mpp_wire_runtime")
         wire_srcjar(
             name = srcjar,
             srcs = srcs,
+            grpc = grpc,
             visibility = ["//visibility:private"],
             **common,
         )
     elif generator == "kotlinx_rpc":
+        if grpc:
+            fail("%s: grpc = True needs generator = \"wire\"" % name)
         runtime = Label("@kotlin_mpp_rpc_protobuf")
         plugins = plugins + [Label("//kotlin_mpp/plugins:kotlinx_rpc")]
         proto_srcjar(

@@ -27,6 +27,7 @@ def _wire_srcjar_impl(ctx):
     sources = ctx.actions.declare_directory(ctx.label.name + "_kt")
     args = ctx.actions.args()
     args.add(proto_path, format = "--proto_path=%s")
+    args.add("--kotlin_rpc_role=" + ("client" if ctx.attr.grpc else "none"))
     args.add_all([sources], format_each = "--kotlin_out=%s", expand_directories = False)
     args.add_all([_import_path(f, roots) for i in infos for f in i.direct_sources])
     ctx.actions.run(
@@ -56,6 +57,7 @@ def _wire_srcjar_impl(ctx):
 wire_srcjar = rule(
     implementation = _wire_srcjar_impl,
     attrs = {
+        "grpc": attr.bool(doc = "Whether to generate clients for the services too."),
         "srcs": attr.label_list(mandatory = True, providers = [ProtoInfo]),
         "_wire": attr.label(default = ":wire_compiler", executable = True, cfg = "exec"),
         "_zipper": attr.label(default = "@bazel_tools//tools/zip:zipper", executable = True, cfg = "exec"),
