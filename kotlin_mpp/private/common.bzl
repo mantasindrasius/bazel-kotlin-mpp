@@ -12,6 +12,10 @@ def module_name(ctx):
         return ctx.attr.module_name
     return "_".join([p for p in [ctx.label.package.replace("/", "_"), ctx.label.name] if p])
 
+# A klib names its source files. Without this it has their absolute paths, which differ between machines and sandboxes.
+# An argument before the param file, where the launcher of the compiler puts in the directory.
+RELATIVE_PATHS = "-Xklib-relative-path-base=%working_directory%"
+
 # Persistent workers read each request's arguments from the param file, so an action on a worker always writes one.
 WORKER_REQUIREMENTS = {
     "requires-worker-protocol": "json",

@@ -171,3 +171,13 @@ kt_native_test(
         ":greeting",
     ],
 )
+
+java_test(
+    name = "klib_paths_test",
+    size = "small",
+    srcs = ["test/KlibPathsTest.java"],
+    args = ["$(rootpaths :greeting)"],
+    data = [":greeting"],
+    main_class = "KlibPathsTest",
+    use_testrunner = False,
+)

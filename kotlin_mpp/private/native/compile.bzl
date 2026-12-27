@@ -1,7 +1,7 @@
 """The Kotlin/Native compile and link actions."""
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
-load("//kotlin_mpp/private:common.bzl", "add_sources", "module_name", "new_args")
+load("//kotlin_mpp/private:common.bzl", "RELATIVE_PATHS", "WORKER_REQUIREMENTS", "add_sources", "module_name", "new_args")
 load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo")
 
 NATIVE_TOOLCHAIN_TYPE = str(Label("//kotlin_mpp/toolchains:native_toolchain_type"))
@@ -14,7 +14,7 @@ KONAN_LAUNCHER_ATTR = {
     ),
 }
 
-def _run(ctx, toolchain, args, inputs, outputs, link, mnemonic, message, tool = "konanc"):
+def _run(ctx, toolchain, args, inputs, outputs, link, mnemonic, message, tool = "konanc", worker = False):
     launcher = ctx.attr._konan_launcher[JavaInfo].transitive_runtime_jars
     compiler = toolchain.konan_home + "/konan/lib/kotlin-native-compiler-embeddable.jar"
 
@@ -29,12 +29,17 @@ def _run(ctx, toolchain, args, inputs, outputs, link, mnemonic, message, tool = 
     if link:
         wrapper.add_all(["%s=%s" % item for item in toolchain.link_dirs.items()])
     wrapper.add("--")
+    if worker:
+        wrapper.add(RELATIVE_PATHS)
     ctx.actions.run(
         executable = toolchain.java,
         arguments = [wrapper, args],
-        inputs = depset(transitive = [inputs, launcher, toolchain.compile_files] + ([toolchain.link_files] if link else [])),
+        inputs = depset(transitive = [inputs] + ([toolchain.link_files] if link else [])),
+        # Bazel uses a worker only for an action that says which files are its tools.
+        tools = [launcher, toolchain.compile_files],
         outputs = outputs,
         env = {"LIBCLANG_DISABLE_CRASH_RECOVERY": "1"},
+        execution_requirements = WORKER_REQUIREMENTS if worker else {},
         mnemonic = mnemonic,
         progress_message = message,
         toolchain = NATIVE_TOOLCHAIN_TYPE,
@@ -63,7 +68,7 @@ def compile_native(ctx, srcs, deps, common_srcs = [], associates = []):
     klib = ctx.actions.declare_file("%s.%s.klib" % (ctx.label.name, toolchain.target))
     dep_klibs = depset(transitive = [d.transitive_klibs for d in associates + deps])
 
-    args = new_args(ctx)
+    args = new_args(ctx, use_always = True)
     args.add("-target", toolchain.target)
     args.add("-produce", "library")
     args.add("-module-name", module_name(ctx))
@@ -82,6 +87,7 @@ def compile_native(ctx, srcs, deps, common_srcs = [], associates = []):
         link = False,
         mnemonic = "KotlinNativeCompile",
         message = "Compiling Kotlin/Native (%s) %%{label}" % toolchain.target,
+        worker = True,
     )
     return KtNativeInfo(
         klib = klib,

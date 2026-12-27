@@ -8,6 +8,7 @@ java_library(
         "Json.java",
         "KotlincWorker.java",
     ],
+    visibility = ["//kotlin_mpp/private/native:__pkg__"],
 )
 
 # The compilers run in this program, once or as persistent workers.

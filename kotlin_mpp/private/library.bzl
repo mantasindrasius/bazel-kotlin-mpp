@@ -2,7 +2,7 @@
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("//kotlin_mpp/private/native:compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native")
-load(":common.bzl", "SOURCE_FILES", "SRCJAR_ATTR", "WORKER_REQUIREMENTS", "add_sources", "module_name", "new_args", "unpack_srcjars")
+load(":common.bzl", "RELATIVE_PATHS", "SOURCE_FILES", "SRCJAR_ATTR", "WORKER_REQUIREMENTS", "add_sources", "module_name", "new_args", "unpack_srcjars")
 load(":providers.bzl", "KtMppInfo", "KtNativeInfo")
 
 _PLATFORMS = ["jvm", "js", "native"]
@@ -57,7 +57,7 @@ def _compile_js(ctx, common_srcs, dep_klibs):
 
     ctx.actions.run(
         executable = ctx.executable._kotlinc_js,
-        arguments = [args],
+        arguments = [RELATIVE_PATHS, args],
         inputs = depset(common_srcs + srcs, transitive = [dep_klibs]),
         outputs = [klib],
         mnemonic = "KotlinMppJs",
