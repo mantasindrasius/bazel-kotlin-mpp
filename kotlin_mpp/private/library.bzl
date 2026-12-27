@@ -73,7 +73,8 @@ def _kt_mpp_library_impl(ctx):
             fail("unknown platform %r, expected one of %s" % (p, _PLATFORMS))
         for d in ctx.attr.deps:
             if p not in d[KtMppInfo].platforms:
-                fail("%s targets %s but its dependency %s does not" % (ctx.label, p, d.label))
+                scope = ", or not for this target platform" if p == "native" else ""
+                fail("%s targets %s but its dependency %s does not%s" % (ctx.label, p, d.label, scope))
     for p, srcs in {"js": ctx.files.js_srcs, "jvm": ctx.files.jvm_srcs, "native": ctx.files.native_srcs}.items():
         if srcs and p not in platforms:
             fail("%s_srcs is set but platforms does not include %r" % (p, p))
