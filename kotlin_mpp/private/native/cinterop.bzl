@@ -2,10 +2,33 @@
 
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo")
-load(":compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "generate_cinterop")
+load(":compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "generate_cinterop", "native_toolchain")
+
+def _merge_archives(ctx, toolchain, archives):
+    """Returns one archive with the contents of all."""
+    if not toolchain.archiver:
+        fail("%s: this host has no llvm-ar, which joins libraries for %s" % (ctx.label, toolchain.target))
+    merged = ctx.actions.declare_file(ctx.label.name + ".merged/libmerged.a")
+    args = ctx.actions.args()
+
+    # L adds what is in an archive, not the archive itself.
+    args.add("qcsLD")
+    args.add(merged)
+    args.add_all(archives)
+    ctx.actions.run(
+        executable = toolchain.archiver,
+        arguments = [args],
+        inputs = archives,
+        outputs = [merged],
+        mnemonic = "KotlinNativeMergeArchives",
+        progress_message = "Merging the libraries of %{label}",
+        toolchain = NATIVE_TOOLCHAIN_TYPE,
+    )
+    return merged
 
 def _static_libraries(ctx, linker_inputs):
     """Returns the archives and object files to embed, linked under names that cannot clash."""
+    archives = []
     files = []
     for linker_input in linker_inputs:
         for library in linker_input.libraries:
@@ -13,7 +36,7 @@ def _static_libraries(ctx, linker_inputs):
             if not archive:
                 fail("%s: %s has no static library to embed" % (ctx.label, linker_input.owner))
             if not library.alwayslink:
-                files.append(archive)
+                archives.append(archive)
                 continue
 
             # A linker takes from an archive only what something refers to, but keeps every object file.
@@ -21,6 +44,13 @@ def _static_libraries(ctx, linker_inputs):
             if not objects:
                 fail("%s: %s is alwayslink, which needs its object files, but it has only an archive" % (ctx.label, linker_input.owner))
             files.extend(objects)
+
+    # Kotlin/Native passes libraries to the linker in no particular order. The linker for Android finds a symbol only in
+    # libraries that come later, but in any part of the same library. The other linkers do not depend on the order.
+    toolchain = native_toolchain(ctx)
+    if toolchain.target.startswith("android") and len(archives) > 1:
+        archives = [_merge_archives(ctx, toolchain, archives)]
+    files = archives + files
 
     # Kotlin/Native hands only files named *.a to the linker, which tells an object file by its content.
     result = []

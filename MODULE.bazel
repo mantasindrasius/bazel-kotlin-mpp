@@ -133,7 +133,11 @@ cc.compiler(
 cc.target(
     name = "android_arm64",
     compiler = "clang",
-    copts = ["-fPIC"],
+    copts = [
+        "-fPIC",
+        # The libgcc of this toolchain does not have the functions that clang would call. Kotlin/Native sets this too.
+        "-mno-outline-atomics",
+    ],
     sysroot = "android",
     sysroot_dir = "sysroot",
     target_compatible_with = [
