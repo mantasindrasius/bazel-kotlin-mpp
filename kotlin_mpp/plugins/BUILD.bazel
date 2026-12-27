@@ -1,0 +1,14 @@
+load("//kotlin_mpp:defs.bzl", "kt_compiler_plugin")
+
+package(default_visibility = ["//visibility:public"])
+
+# For code that calls the functions of kotlinx-rpc which take a message or service type, such as grpcMarshallerOf.
+kt_compiler_plugin(
+    name = "kotlinx_rpc",
+    jars = [
+        "@kotlin_mpp_rpc_compiler_plugin_backend//file",
+        "@kotlin_mpp_rpc_compiler_plugin_cli//file",
+        "@kotlin_mpp_rpc_compiler_plugin_common//file",
+        "@kotlin_mpp_rpc_compiler_plugin_k2//file",
+    ],
+)

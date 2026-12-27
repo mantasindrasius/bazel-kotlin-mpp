@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalRpcApi::class)
+
 package example.note.kotlinx
 
 import com.google.protobuf.kotlin.Timestamp
@@ -5,9 +7,8 @@ import com.google.protobuf.kotlin.invoke
 import example.note.Author
 import example.note.Note
 import example.note.invoke
-import kotlinx.rpc.grpc.marshaller.decodeFromByteArray
-import kotlinx.rpc.grpc.marshaller.encodeToByteArray
 import kotlinx.rpc.grpc.marshaller.grpcMarshallerOf
+import kotlinx.rpc.internal.utils.ExperimentalRpcApi
 
 val note = Note {
     text = "Žinutė"
@@ -18,7 +19,7 @@ val note = Note {
 
 private val marshaller = grpcMarshallerOf<Note>()
 
-fun sent(note: Note): Note = marshaller.decodeFromByteArray(marshaller.encodeToByteArray(note))
+fun sent(note: Note): Note = marshaller.decode(marshaller.encode(note))
 
 fun main() {
     val received = sent(note)

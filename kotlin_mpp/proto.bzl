@@ -44,30 +44,48 @@ def kt_jvm_proto_library(name, deps, java_deps = None, **kwargs):
         **kwargs,
     )
 
-def kt_mpp_proto_library(name, srcs, generator, deps = [], **kwargs):
+def kt_mpp_proto_library(name, srcs, generator, deps = [], plugins = [], **kwargs):
     """Kotlin messages for the .proto files of a proto_library, for common code.
 
     Args:
         name: the target's name.
         srcs: proto_library targets. Code is generated for their own .proto files, not for those of their dependencies.
-        generator: `wire`, for Square Wire. It targets JVM, JS, iOS, macOS, Linux (not 32-bit) and Windows, and reads proto2
-            and proto3 files, but not editions.
+        generator: one of
+            `wire`: Square Wire. It targets JVM, JS, iOS, macOS, Linux (not 32-bit) and Windows, and reads proto2 and proto3
+            files, but not editions.
+            `kotlinx_rpc`: kotlinx-rpc, a pre-release. It targets JVM, iOS, macOS and Linux (not 32-bit).
         deps: the kt_mpp_proto_library targets for the dependencies of `srcs`, made with the same generator. The well-known
             types of protobuf need none.
+        plugins: more compiler plugins.
         **kwargs: passed to kt_mpp_library, e.g. `platforms` and `visibility`.
     """
-    if generator != "wire":
-        fail("%s: unknown generator %r, expected \"wire\"" % (name, generator))
-    wire_srcjar(
-        name = name + "_srcjar",
-        srcs = srcs,
-        visibility = ["//visibility:private"],
-        **{k: v for k, v in kwargs.items() if k in _COMMON_ATTRS},
-    )
+    common = {k: v for k, v in kwargs.items() if k in _COMMON_ATTRS}
+    srcjar = name + "_srcjar"
+    if generator == "wire":
+        runtime = Label("@kotlin_mpp_wire_runtime")
+        wire_srcjar(
+            name = srcjar,
+            srcs = srcs,
+            visibility = ["//visibility:private"],
+            **common,
+        )
+    elif generator == "kotlinx_rpc":
+        runtime = Label("@kotlin_mpp_rpc_protobuf")
+        plugins = plugins + [Label("//kotlin_mpp/plugins:kotlinx_rpc")]
+        proto_srcjar(
+            name = srcjar,
+            generator = Label("//kotlin_mpp/private/proto:kotlinx_rpc_generator"),
+            visibility = ["//visibility:private"],
+            deps = srcs,
+            **common,
+        )
+    else:
+        fail("%s: unknown generator %r, expected \"wire\" or \"kotlinx_rpc\"" % (name, generator))
     kt_mpp_library(
         name = name,
-        common_srcs = [":%s_srcjar" % name],
-        deps = deps + [Label("@kotlin_mpp_wire_runtime")],
+        common_srcs = [":" + srcjar],
+        plugins = plugins,
+        deps = deps + [runtime],
         **kwargs,
     )
 

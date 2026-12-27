@@ -1,10 +1,11 @@
 """The kt_native_* rules."""
 
 load("//kotlin_mpp/private:common.bzl", "SOURCE_FILES", "SRCJAR_ATTR", "unpack_srcjars")
+load("//kotlin_mpp/private:plugin.bzl", "PLUGIN_ATTR")
 load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo", "KtNativeSharedLibraryInfo")
 load(":compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native", "link_native", "link_native_framework", "link_native_shared", "native_toolchain")
 
-_COMMON_ATTRS = KONAN_LAUNCHER_ATTR | SRCJAR_ATTR | {
+_COMMON_ATTRS = KONAN_LAUNCHER_ATTR | PLUGIN_ATTR | SRCJAR_ATTR | {
     "associates": attr.label_list(
         doc = "Dependencies whose `internal` declarations are visible, e.g. the library a test covers.",
         providers = [KtNativeInfo],
