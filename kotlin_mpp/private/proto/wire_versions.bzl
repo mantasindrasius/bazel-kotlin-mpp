@@ -6,6 +6,7 @@ load("//kotlin_mpp/private:library_repository.bzl", "published_library")
 WIRE_VERSION = "7.2.2"
 
 def wire_repositories():
+    """Declares the repositories of Wire: its compiler and libraries."""
     http_file(
         name = "kotlin_mpp_wire_compiler",
         downloaded_file_path = "wire-compiler.jar",
