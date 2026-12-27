@@ -73,6 +73,7 @@ _java_generator_repository = repository_rule(
 )
 
 def grpc_repositories():
+    """Declares the repositories of gRPC for the JVM: its generators and libraries."""
     _jars_repository(name = "kotlin_mpp_grpc", jars = _RUNTIME)
     _jars_repository(name = "kotlin_mpp_grpc_netty", jars = _NETTY)
     _jars_repository(name = "kotlin_mpp_grpc_kotlin_generator", jars = _KOTLIN_GENERATOR)
