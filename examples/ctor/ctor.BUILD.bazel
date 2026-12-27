@@ -1,0 +1,11 @@
+load("@rules_rust//rust:defs.bzl", "rust_library")
+
+rust_library(
+    name = "ctor",
+    srcs = glob(["src/**/*.rs"]),
+    compile_data = glob(["**/*.md"]),
+    crate_features = ["std"],
+    edition = "2021",
+    version = "1.0.15",
+    visibility = ["//visibility:public"],
+)

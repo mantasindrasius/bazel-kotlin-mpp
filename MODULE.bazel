@@ -157,7 +157,7 @@ register_toolchains(
     dev_dependency = True,
 )
 
-# For the Rust interop example only.
+# For the Rust interop examples only.
 bazel_dep(name = "rules_rust", version = "0.76.2", dev_dependency = True)
 
 rust = use_extension("@rules_rust//rust:extensions.bzl", "rust", dev_dependency = True)
@@ -175,4 +175,17 @@ use_repo(rust, "rust_toolchains")
 register_toolchains(
     "@rust_toolchains//:all",
     dev_dependency = True,
+)
+
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+# Built without its #[ctor] macro, which would bring in two more crates. ctor::declarative::ctor! does the same.
+http_archive(
+    name = "rust_ctor",
+    build_file = "//examples/ctor:ctor.BUILD.bazel",
+    dev_dependency = True,
+    sha256 = "634fddd2efdd9320b175eef51a91fa8c787e76f8f848024daf372cf4fd286392",
+    strip_prefix = "ctor-1.0.15",
+    type = "tar.gz",
+    urls = ["https://static.crates.io/crates/ctor/ctor-1.0.15.crate"],
 )

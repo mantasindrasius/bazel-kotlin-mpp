@@ -1,0 +1,98 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_rust//rust:defs.bzl", "rust_static_library")
+load(
+    "//kotlin_mpp:defs.bzl",
+    "kt_native_binary",
+    "kt_native_cinterop",
+    "kt_native_rust_interop",
+    "kt_native_test",
+)
+
+cc_library(
+    name = "formats_cc",
+    srcs = ["formats.cc"],
+    hdrs = [
+        "formats.h",
+        "registry.h",
+    ],
+)
+
+# Nothing refers to this library: it only registers itself. Without alwayslink the linker would leave it out.
+cc_library(
+    name = "json_cc",
+    srcs = ["json.cc"],
+    deps = [":formats_cc"],
+    alwayslink = True,
+)
+
+cc_library(
+    name = "all_formats_cc",
+    deps = [
+        ":formats_cc",
+        ":json_cc",
+    ],
+)
+
+kt_native_cinterop(
+    name = "formats_cc_kt",
+    package_name = "example.formats",
+    hdrs = ["formats.h"],
+    library = ":all_formats_cc",
+)
+
+rust_static_library(
+    name = "formats_rust",
+    srcs = ["formats.rs"],
+    deps = ["@rust_ctor//:ctor"],
+)
+
+kt_native_rust_interop(
+    name = "formats_rust_kt",
+    package_name = "example.formats",
+    hdrs = ["formats.h"],
+    library = ":formats_rust",
+)
+
+[
+    kt_native_binary(
+        name = "app_%s_%s" % (language, target),
+        srcs = [
+            "Formats.kt",
+            "Main.kt",
+        ],
+        entry_point = "example.formats.main",
+        platform = "//kotlin_mpp/platforms:" + target,
+        deps = [":formats_%s_kt" % language],
+    )
+    for language in [
+        "cc",
+        "rust",
+    ]
+    for target in [
+        "linux_arm64",
+        "linux_x64",
+        "mingw_x64",
+    ]
+]
+
+# formats_test_<language> runs on the build machine, whatever it is.
+[
+    kt_native_test(
+        name = "formats_test_" + language + suffix,
+        size = "small",
+        srcs = [
+            "Formats.kt",
+            "FormatsTest.kt",
+        ],
+        platform = platform,
+        deps = [":formats_%s_kt" % language],
+    )
+    for language in [
+        "cc",
+        "rust",
+    ]
+    for suffix, platform in {
+        "": None,
+        "_linux_arm64": "//kotlin_mpp/platforms:linux_arm64",
+    }.items()
+]
