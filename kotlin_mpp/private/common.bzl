@@ -12,10 +12,16 @@ def module_name(ctx):
         return ctx.attr.module_name
     return "_".join([p for p in [ctx.label.package.replace("/", "_"), ctx.label.name] if p])
 
-def new_args(ctx):
+# Persistent workers read each request's arguments from the param file, so an action on a worker always writes one.
+WORKER_REQUIREMENTS = {
+    "requires-worker-protocol": "json",
+    "supports-workers": "1",
+}
+
+def new_args(ctx, use_always = False):
     args = ctx.actions.args()
     args.set_param_file_format("multiline")
-    args.use_param_file("@%s")
+    args.use_param_file("@%s", use_always = use_always)
     return args
 
 def unpack_srcjars(ctx, srcs, group):

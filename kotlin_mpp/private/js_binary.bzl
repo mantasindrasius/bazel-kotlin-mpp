@@ -1,5 +1,6 @@
 """The kt_mpp_js_binary rule."""
 
+load(":common.bzl", "WORKER_REQUIREMENTS", "new_args")
 load(":providers.bzl", "KtMppInfo")
 
 def _kt_mpp_js_binary_impl(ctx):
@@ -8,7 +9,7 @@ def _kt_mpp_js_binary_impl(ctx):
         fail("%s does not target js" % ctx.attr.library.label)
     out = ctx.actions.declare_directory(ctx.label.name)
 
-    args = ctx.actions.args()
+    args = new_args(ctx, use_always = True)
     args.add("-Xir-produce-js")
     args.add("-Xinclude=" + info.js_klib.path)
     args.add_joined("-libraries", info.transitive_js_klibs, join_with = ctx.configuration.host_path_separator)
@@ -24,6 +25,7 @@ def _kt_mpp_js_binary_impl(ctx):
         outputs = [out],
         mnemonic = "KotlinMppJsLink",
         progress_message = "Linking Kotlin/JS %{label}",
+        execution_requirements = WORKER_REQUIREMENTS,
     )
     return [DefaultInfo(files = depset([out]))]
 

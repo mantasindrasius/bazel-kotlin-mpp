@@ -1,17 +1,46 @@
-load("@rules_java//java:defs.bzl", "java_binary")
+load("@rules_java//java:defs.bzl", "java_binary", "java_library", "java_test")
 
 exports_files(["kotlinc.BUILD.bazel"])
 
+java_library(
+    name = "kotlinc_worker",
+    srcs = [
+        "Json.java",
+        "KotlincWorker.java",
+    ],
+)
+
+# The compilers run in this program, once or as persistent workers.
 java_binary(
     name = "kotlinc_jvm",
-    main_class = "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+    jvm_flags = ["-Dkotlin_mpp.compiler=org.jetbrains.kotlin.cli.jvm.K2JVMCompiler"],
+    main_class = "KotlincWorker",
     visibility = ["//visibility:public"],
-    runtime_deps = ["@kotlin_mpp_compiler//:compiler"],
+    runtime_deps = [
+        ":kotlinc_worker",
+        "@kotlin_mpp_compiler//:compiler",
+    ],
 )
 
 java_binary(
     name = "kotlinc_js",
-    main_class = "org.jetbrains.kotlin.cli.js.K2JSCompiler",
+    jvm_flags = ["-Dkotlin_mpp.compiler=org.jetbrains.kotlin.cli.js.K2JSCompiler"],
+    main_class = "KotlincWorker",
     visibility = ["//visibility:public"],
-    runtime_deps = ["@kotlin_mpp_compiler//:compiler"],
+    runtime_deps = [
+        ":kotlinc_worker",
+        "@kotlin_mpp_compiler//:compiler",
+    ],
+)
+
+# Runs the worker in one process, the way Bazel does, and checks that no compile leaks into the next.
+java_test(
+    name = "kotlinc_worker_test",
+    size = "small",
+    srcs = ["KotlincWorkerTest.java"],
+    data = [":kotlinc_jvm"],
+    main_class = "KotlincWorkerTest",
+    use_testrunner = False,
+    runtime_deps = ["@kotlin_mpp_compiler//:stdlib_jvm"],
+    deps = [":kotlinc_worker"],
 )
