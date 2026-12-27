@@ -329,9 +329,6 @@ kt_mpp_proto_library(
 - Depend on it through `deps`. Each target generates the `.proto` files of `srcs` only. The well-known types, such as
   `Timestamp`, need no target.
 - With Wire, `Note.ADAPTER` encodes and decodes a `Note`.
-- With Wire, `grpc = True` also generates a client for each service; Wire has no servers. Its network client,
-  `GrpcClient.Builder()`, exists on the JVM only. On JS and Native, extend `GrpcClient` and pass your own. There is no
-  library for Linux arm64. See [`examples/grpc`](examples/grpc).
 - With kotlinx-rpc, `grpcMarshallerOf<Note>()` does. A target that calls it needs
   `plugins = ["@rules_kotlin_mpp//kotlin_mpp/plugins:kotlinx_rpc"]`.
 
@@ -339,6 +336,24 @@ A Kotlin/JVM program should not mix messages of kotlinx-rpc with those of `kt_jv
 version of protobuf's Java classes.
 
 See [`examples/proto`](examples/proto).
+
+### gRPC in common code
+
+`grpc = True` on `kt_mpp_proto_library` also generates code for the services:
+
+| | `wire` | `kotlinx_rpc` |
+| --- | --- | --- |
+| Generates | clients | clients and servers |
+| Calls over the network | JVM | JVM, iOS, macOS, Linux |
+
+- With Wire, `GrpcClient.Builder()` makes a network client, on the JVM only. On JS and Native, extend `GrpcClient` and pass
+  your own. There is no library for Linux arm64.
+- With kotlinx-rpc, a target that calls `GrpcClient` or `GrpcServer` needs
+  `plugins = ["@rules_kotlin_mpp//kotlin_mpp/plugins:kotlinx_rpc"]`, and `kotlinx_rpc_client` or `kotlinx_rpc_server` of
+  `@rules_kotlin_mpp//kotlin_mpp/grpc` in `deps`. A program on the JVM also needs a transport, such as
+  `@rules_kotlin_mpp//kotlin_mpp/grpc:netty`.
+
+See [`examples/grpc`](examples/grpc).
 
 ## Compiler plugins
 

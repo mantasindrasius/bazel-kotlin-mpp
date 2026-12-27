@@ -54,6 +54,28 @@ proto_lang_toolchain(
     visibility = ["//visibility:public"],
 )
 
+proto_lang_toolchain(
+    name = "kotlinx_rpc_grpc_generator",
+    command_line = "--kotlinx-rpc-grpc_out=platform=common,debugOutput=kotlinx-rpc-grpc.log:$(OUT)",
+    mnemonic = "KotlinMppProtoKotlinxRpcGrpc",
+    output_files = "single",
+    plugin = ":kotlinx_rpc_grpc_plugin",
+    plugin_format_flag = "--plugin=protoc-gen-kotlinx-rpc-grpc=%s",
+    progress_message = "Generating Kotlin services with kotlinx-rpc for %{label}",
+    visibility = ["//visibility:public"],
+)
+
+java_binary(
+    name = "kotlinx_rpc_grpc_plugin",
+    main_class = "kotlinx.rpc.protoc.gen.grpc.MainKt",
+    runtime_deps = [":kotlinx_rpc_grpc_plugin_jar"],
+)
+
+java_import(
+    name = "kotlinx_rpc_grpc_plugin_jar",
+    jars = ["@kotlin_mpp_protoc_gen_grpc_kotlin_multiplatform//file"],
+)
+
 java_binary(
     name = "kotlinx_rpc_plugin",
     main_class = "kotlinx.rpc.protoc.gen.MainKt",

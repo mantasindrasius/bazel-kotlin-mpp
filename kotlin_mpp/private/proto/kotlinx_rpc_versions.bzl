@@ -11,6 +11,7 @@ KOTLINX_RPC_VERSION = "0.11.0-grpc-191"
 _REPOSITORIES = ["https://packages.jetbrains.team/maven/p/krpc/grpc"]
 
 _GENERATORS = {
+    "protoc-gen-grpc-kotlin-multiplatform": "63c2314fa41a6ce25b4d8dc5bcc0048b7cb7f7f486b2e12b280cbe37505deec7",
     "protoc-gen-kotlin-multiplatform": "2437d048619778904468529bb55afd0cbd20e07139df3be9ffe7329e552e1389",
 }
 
@@ -214,5 +215,66 @@ def kotlinx_rpc_repositories():
             "macos_arm64": "42a7519f79c3fd3340e6c1d090a9af0b60db914113265cc8c570a53e2364ce6e",
         },
         deps = ["@kotlin_mpp_rpc_grpc_marshaller", "@kotlin_mpp_rpc_protobuf_lite", "@kotlin_mpp_rpc_protobuf_wkt"],
+        repositories = _REPOSITORIES,
+    )
+    published_library(
+        name = "kotlin_mpp_rpc_grpc_core_shim",
+        artifact = "org.jetbrains.kotlinx:kotlinx-rpc-grpc-core-shim:1.81.1-3",
+        sha256 = {
+            "ios_arm64": "904c99110ee279a93219dff220f0c460a01f2ba346547ab785c6b2c6a409f8f1",
+            "ios_arm64:cinterop-grpcCoreInterop": "18cc86bf5fa93062124e836fef33f74babb8b4562adef99766903a7e8aed1394",
+            "ios_simulator_arm64": "5e084bd4c35fd3b291d7797b5e0d58f20832788e264d7fd754eb3962624c1e36",
+            "ios_simulator_arm64:cinterop-grpcCoreInterop": "ac1809b1143793caf2e4b94b8f4de3d5d1a0cafff63f524e7e4c90376fcfc242",
+            "linux_arm64": "7d83c320d162e009ce5e69573067506e9dc6633f32a3c1e8f4e7bd70fb593b82",
+            "linux_arm64:cinterop-grpcCoreInterop": "7e9b6aa5c699d29f45a5c819eefe4923110639d073841ab41ae053c4d1e17e8a",
+            "linux_x64": "c61f9dce7010f4a80e0c4041fa6c525020ef9ee2b160f5df6220166f4b61b8bd",
+            "linux_x64:cinterop-grpcCoreInterop": "33c028848919deca97eab4bc417737e2e890d379eba5830456254c2b691ea707",
+            "macos_arm64": "571d48ea01c0cdbb7b4c92daf2e716a88b29096fbd849e36ac9e227a71e97b7f",
+            "macos_arm64:cinterop-grpcCoreInterop": "8a068219e1b6cfaf210ec6adb937bc6cbef284d1c72c0373a8618fccc12c187f",
+        },
+        deps = ["@kotlin_mpp_rpc_native_shims_annotation"],
+        repositories = _REPOSITORIES,
+    )
+    published_library(
+        name = "kotlin_mpp_rpc_grpc_core",
+        artifact = "org.jetbrains.kotlinx:kotlinx-rpc-grpc-core:0.11.0-grpc-191",
+        sha256 = {
+            "ios_arm64": "939606a1d5929e176116e9e54451bfea6d3a63d9e34a8acd87e25d5b2a7fdf90",
+            "ios_simulator_arm64": "2ff448fbefa7a204feea0e61ffb26f6b6fd1957bcc553c6f3ac1f1a75ff14d59",
+            "jvm": "1016ce62ea65dc04ca605fca3bad8f65e4ac189fff3b5e06807fb2000c1c8716",
+            "linux_arm64": "79bc334678505030d8b4e23ef1345f4b8eef832cb44e44eb95600f0162455797",
+            "linux_x64": "af68531e43c58f7e134f8f00d401ce337888900e4f39dcef3ef18f90cb0be7e2",
+            "macos_arm64": "07dde0c666f391689291cb7af82469ec3190e06d485d880a54ddd06e5b17d29e",
+        },
+        deps = ["@kotlin_mpp_atomicfu", "@kotlin_mpp_coroutines_core", "@kotlin_mpp_io_core", "@kotlin_mpp_rpc_core", "@kotlin_mpp_rpc_grpc_core_shim", "@kotlin_mpp_rpc_grpc_marshaller", "@kotlin_mpp_rpc_protobuf_lite", "@kotlin_mpp_rpc_utils"],
+        jvm_deps = [Label("//kotlin_mpp/grpc:grpc_java")],
+        repositories = _REPOSITORIES,
+    )
+    published_library(
+        name = "kotlin_mpp_rpc_grpc_client",
+        artifact = "org.jetbrains.kotlinx:kotlinx-rpc-grpc-client:0.11.0-grpc-191",
+        sha256 = {
+            "ios_arm64": "d9e6a80e57904caf91e7bd63f9191b539b7493212b400c80cf5334e96374e088",
+            "ios_simulator_arm64": "4448cb820bc4f001579959785c8a4444499ad453e538810611731261224ff692",
+            "jvm": "20c44e93a810c413d5a92ad64f9e830450aefb122dbc3ccff583041e0ada2da0",
+            "linux_arm64": "421398e472e9138ebc83bb45da1af89e93b718e220f5f2840d7351d574d56886",
+            "linux_x64": "71ef282c79bacb07b53c0baf1a068b5368d0d9fd23067326439d78978b4299f0",
+            "macos_arm64": "956b7ed9401f3fc4e76c53295a267fbee53710f7c091dc3b9d1f0fd065a3b6c2",
+        },
+        deps = ["@kotlin_mpp_atomicfu", "@kotlin_mpp_rpc_grpc_core"],
+        repositories = _REPOSITORIES,
+    )
+    published_library(
+        name = "kotlin_mpp_rpc_grpc_server",
+        artifact = "org.jetbrains.kotlinx:kotlinx-rpc-grpc-server:0.11.0-grpc-191",
+        sha256 = {
+            "ios_arm64": "a9ec502546fdbb4a3f711228f0771aa2b2ce0e7fe46b852b8dffd34ebb025e0d",
+            "ios_simulator_arm64": "090b9cdddca9c436b48ab971ead3e074aadabdcbae7a2a32f610bf866645a2c2",
+            "jvm": "b28e2d3a99aa84382e1cb5198d94821fc70a7dfbefe231bda5370236890585e5",
+            "linux_arm64": "88a189736c0bc88e1a2c6498fb05e3902ef6db9a566576d99babb74dacbc337e",
+            "linux_x64": "5aff6b6847cecd260e625435501efc40eeb672f6b3b6a47d6b0d6e6815b86c7f",
+            "macos_arm64": "fb5f66a056688f4aa4cfe1d0c01c9fd19afccbe5a4ae450642b078863dbff1f9",
+        },
+        deps = ["@kotlin_mpp_atomicfu", "@kotlin_mpp_rpc_grpc_core"],
         repositories = _REPOSITORIES,
     )

@@ -16,7 +16,7 @@ def _kt_mpp_import_impl(ctx):
         providers.append(JavaInfo(
             output_jar = jar,
             compile_jar = jar,
-            deps = [d[JavaInfo] for d in deps if JavaInfo in d] + [ctx.attr._stdlib_jvm[JavaInfo]],
+            deps = [d[JavaInfo] for d in deps + ctx.attr.jvm_deps if JavaInfo in d] + [ctx.attr._stdlib_jvm[JavaInfo]],
         ))
     if js_klib:
         platforms.append("js")
@@ -49,6 +49,7 @@ kt_mpp_import = rule(
     attrs = {
         "deps": attr.label_list(providers = [KtMppInfo]),
         "js_klib": attr.label(allow_single_file = [".klib"]),
+        "jvm_deps": attr.label_list(doc = "Java libraries that the jar needs.", providers = [JavaInfo]),
         "jvm_jar": attr.label(allow_single_file = [".jar"]),
         "native_klibs": attr.label_list(
             allow_files = [".klib"],
