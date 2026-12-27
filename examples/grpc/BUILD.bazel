@@ -123,3 +123,55 @@ kt_native_test(
         ":wire_greeter",
     ],
 )
+
+# kotlinx-rpc has clients and servers, for the JVM, iOS, macOS and Linux.
+_KOTLINX_RPC_PLATFORMS = [
+    "jvm",
+    "native",
+]
+
+kt_mpp_proto_library(
+    name = "greeter_kotlinx_rpc",
+    srcs = [":greeter_proto"],
+    generator = "kotlinx_rpc",
+    grpc = True,
+    platforms = _KOTLINX_RPC_PLATFORMS,
+)
+
+kt_mpp_library(
+    name = "kotlinx_rpc_greeter",
+    common_srcs = ["common/KotlinxGreeter.kt"],
+    platforms = _KOTLINX_RPC_PLATFORMS,
+    plugins = ["//kotlin_mpp/plugins:kotlinx_rpc"],
+    deps = [
+        ":greeter_kotlinx_rpc",
+        "//kotlin_mpp/grpc:kotlinx_rpc_client",
+        "//kotlin_mpp/grpc:kotlinx_rpc_server",
+    ],
+)
+
+kt_mpp_library(
+    name = "kotlinx_rpc_jvm_test_lib",
+    testonly = True,
+    jvm_srcs = ["jvm/KotlinxGreeterTest.kt"],
+    platforms = ["jvm"],
+    deps = [":kotlinx_rpc_greeter"],
+)
+
+java_test(
+    name = "kotlinx_rpc_jvm_test",
+    size = "small",
+    main_class = "example.grpc.kotlinx.KotlinxGreeterTestKt",
+    use_testrunner = False,
+    runtime_deps = [
+        ":kotlinx_rpc_jvm_test_lib",
+        "//kotlin_mpp/grpc:netty",
+    ],
+)
+
+kt_native_test(
+    name = "kotlinx_rpc_native_test",
+    size = "small",
+    srcs = ["native/KotlinxGreeterTest.kt"],
+    deps = [":kotlinx_rpc_greeter"],
+)
