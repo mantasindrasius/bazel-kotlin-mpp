@@ -304,7 +304,15 @@ See [`examples/grpc`](examples/grpc).
 
 ### Messages in common code
 
-`kt_mpp_proto_library` generates messages for common code, with [Square Wire](https://square.github.io/wire/) 7.2.2:
+`kt_mpp_proto_library` generates messages for common code. `generator` picks the library that does it:
+
+| | `wire`: [Square Wire](https://square.github.io/wire/) 7.2.2 | `kotlinx_rpc`: [kotlinx-rpc](https://kotlin.github.io/kotlinx-rpc/) 0.11.0-grpc-191 |
+| --- | --- | --- |
+| Platforms | JVM, JS, iOS, macOS, Linux, Windows | JVM, iOS, macOS, Linux |
+| Reads | `proto2`, `proto3` | `proto2`, `proto3`, editions |
+| Status | stable | a pre-release, from JetBrains' own Maven repository |
+
+Neither has libraries for Android native and 32-bit Linux. An Android app can use both on the JVM.
 
 ```starlark
 load("@rules_kotlin_mpp//kotlin_mpp:proto.bzl", "kt_mpp_proto_library")
@@ -318,13 +326,36 @@ kt_mpp_proto_library(
 )
 ```
 
-- Depend on it through `deps`. `Note.ADAPTER` encodes and decodes a `Note`.
-- Each target generates the `.proto` files of `srcs` only. The well-known types, such as `Timestamp`, need no target.
-- Wire reads `proto2` and `proto3` files, but not editions.
-- Wire has no libraries for Android native and 32-bit Linux, so these platforms cannot use it. An Android
-  app can use it on the JVM.
+- Depend on it through `deps`. Each target generates the `.proto` files of `srcs` only. The well-known types, such as
+  `Timestamp`, need no target.
+- With Wire, `Note.ADAPTER` encodes and decodes a `Note`.
+- With kotlinx-rpc, `grpcMarshallerOf<Note>()` does. A target that calls it needs
+  `plugins = ["@rules_kotlin_mpp//kotlin_mpp/plugins:kotlinx_rpc"]`.
+
+A Kotlin/JVM program should not mix messages of kotlinx-rpc with those of `kt_jvm_proto_library`: each brings its own
+version of protobuf's Java classes.
 
 See [`examples/proto`](examples/proto).
+
+## Compiler plugins
+
+`plugins` takes plugins of the Kotlin compiler, for all platforms of a target:
+
+```starlark
+load("@rules_kotlin_mpp//kotlin_mpp:defs.bzl", "kt_compiler_plugin", "kt_mpp_library")
+
+kt_compiler_plugin(
+    name = "my_plugin",
+    jars = ["@my_plugin//file"],              # built for the Kotlin version of these rules
+    options = ["com.example.plugin:key=value"],
+)
+
+kt_mpp_library(
+    name = "lib",
+    common_srcs = ["Lib.kt"],
+    plugins = [":my_plugin"],
+)
+```
 
 ## Published multiplatform libraries
 

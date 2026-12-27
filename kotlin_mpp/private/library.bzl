@@ -3,6 +3,7 @@
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("//kotlin_mpp/private/native:compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native")
 load(":common.bzl", "RELATIVE_PATHS", "SOURCE_FILES", "SRCJAR_ATTR", "WORKER_REQUIREMENTS", "add_sources", "module_name", "new_args", "unpack_srcjars")
+load(":plugin.bzl", "PLUGIN_ATTR", "add_plugins")
 load(":providers.bzl", "KtMppInfo", "KtNativeInfo")
 
 _PLATFORMS = ["jvm", "js", "native"]
@@ -23,6 +24,7 @@ def _compile_jvm(ctx, common_srcs):
     args.add_joined("-classpath", classpath, join_with = ctx.configuration.host_path_separator)
     args.add("-d", jar)
     args.add_all(ctx.attr.kotlinc_opts)
+    plugins = add_plugins(ctx, args)
     add_sources(args, "jvm", common_srcs, srcs)
 
     ctx.actions.run(
@@ -32,6 +34,7 @@ def _compile_jvm(ctx, common_srcs):
         outputs = [jar],
         mnemonic = "KotlinMppJvm",
         progress_message = "Compiling Kotlin/JVM %{label}",
+        tools = [plugins],
         execution_requirements = WORKER_REQUIREMENTS,
     )
     return jar, JavaInfo(
@@ -53,6 +56,7 @@ def _compile_js(ctx, common_srcs, dep_klibs):
     args.add("-Xir-module-name=" + module_name(ctx))
     args.add_joined("-libraries", dep_klibs, join_with = ctx.configuration.host_path_separator)
     args.add_all(ctx.attr.kotlinc_opts)
+    plugins = add_plugins(ctx, args)
     add_sources(args, "js", common_srcs, srcs)
 
     ctx.actions.run(
@@ -62,6 +66,7 @@ def _compile_js(ctx, common_srcs, dep_klibs):
         outputs = [klib],
         mnemonic = "KotlinMppJs",
         progress_message = "Compiling Kotlin/JS %{label}",
+        tools = [plugins],
         execution_requirements = WORKER_REQUIREMENTS,
     )
     return klib
@@ -126,7 +131,7 @@ Targets including `jvm` provide JavaInfo, so java_* and rules_kotlin targets can
 Targets including `native` are compiled for the build's target platform and provide KtNativeInfo, so kt_native_*
 targets can depend on them.
 Build a single platform with `--output_groups=jvm`, `--output_groups=js` or `--output_groups=native`.""",
-    attrs = KONAN_LAUNCHER_ATTR | SRCJAR_ATTR | {
+    attrs = KONAN_LAUNCHER_ATTR | PLUGIN_ATTR | SRCJAR_ATTR | {
         "common_srcs": attr.label_list(allow_files = SOURCE_FILES),
         "deps": attr.label_list(providers = [KtMppInfo], doc = "Multiplatform dependencies."),
         "js_srcs": attr.label_list(allow_files = SOURCE_FILES),

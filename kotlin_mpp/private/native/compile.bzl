@@ -2,6 +2,7 @@
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("//kotlin_mpp/private:common.bzl", "RELATIVE_PATHS", "WORKER_REQUIREMENTS", "add_sources", "module_name", "new_args")
+load("//kotlin_mpp/private:plugin.bzl", "add_plugins")
 load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo")
 
 NATIVE_TOOLCHAIN_TYPE = str(Label("//kotlin_mpp/toolchains:native_toolchain_type"))
@@ -14,7 +15,7 @@ KONAN_LAUNCHER_ATTR = {
     ),
 }
 
-def _run(ctx, toolchain, args, inputs, outputs, link, mnemonic, message, tool = "konanc", worker = False):
+def _run(ctx, toolchain, args, inputs, outputs, link, mnemonic, message, tool = "konanc", plugins = depset(), worker = False):
     launcher = ctx.attr._konan_launcher[JavaInfo].transitive_runtime_jars
     compiler = toolchain.konan_home + "/konan/lib/kotlin-native-compiler-embeddable.jar"
 
@@ -36,7 +37,7 @@ def _run(ctx, toolchain, args, inputs, outputs, link, mnemonic, message, tool = 
         arguments = [wrapper, args],
         inputs = depset(transitive = [inputs] + ([toolchain.link_files] if link else [])),
         # Bazel uses a worker only for an action that says which files are its tools.
-        tools = [launcher, toolchain.compile_files],
+        tools = [launcher, toolchain.compile_files, plugins],
         outputs = outputs,
         env = {"LIBCLANG_DISABLE_CRASH_RECOVERY": "1"},
         execution_requirements = WORKER_REQUIREMENTS if worker else {},
@@ -76,6 +77,7 @@ def compile_native(ctx, srcs, deps, common_srcs = [], associates = []):
     args.add_all(dep_klibs, before_each = "-library")
     args.add_joined("-friend-modules", [a.klib for a in associates], join_with = ctx.configuration.host_path_separator)
     args.add_all(ctx.attr.kotlinc_opts)
+    plugins = add_plugins(ctx, args)
     add_sources(args, "native", common_srcs, srcs)
 
     _run(
@@ -87,6 +89,7 @@ def compile_native(ctx, srcs, deps, common_srcs = [], associates = []):
         link = False,
         mnemonic = "KotlinNativeCompile",
         message = "Compiling Kotlin/Native (%s) %%{label}" % toolchain.target,
+        plugins = plugins,
         worker = True,
     )
     return KtNativeInfo(

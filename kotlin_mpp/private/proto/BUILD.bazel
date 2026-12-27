@@ -42,6 +42,29 @@ kt_mpp_library(
     visibility = ["//visibility:public"],
 )
 
+# The generator fails without a log file. The sandbox discards it.
+proto_lang_toolchain(
+    name = "kotlinx_rpc_generator",
+    command_line = "--kotlinx-rpc_out=platform=common,debugOutput=kotlinx-rpc.log:$(OUT)",
+    mnemonic = "KotlinMppProtoKotlinxRpc",
+    output_files = "single",
+    plugin = ":kotlinx_rpc_plugin",
+    plugin_format_flag = "--plugin=protoc-gen-kotlinx-rpc=%s",
+    progress_message = "Generating Kotlin with kotlinx-rpc for %{label}",
+    visibility = ["//visibility:public"],
+)
+
+java_binary(
+    name = "kotlinx_rpc_plugin",
+    main_class = "kotlinx.rpc.protoc.gen.MainKt",
+    runtime_deps = [":kotlinx_rpc_plugin_jar"],
+)
+
+java_import(
+    name = "kotlinx_rpc_plugin_jar",
+    jars = ["@kotlin_mpp_protoc_gen_kotlin_multiplatform//file"],
+)
+
 java_binary(
     name = "wire_compiler",
     main_class = "com.squareup.wire.WireCompiler",

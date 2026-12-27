@@ -20,7 +20,6 @@ _RUNTIME = {
     "io.grpc:grpc-stub:" + _GRPC: "ff4a45fa9bfbedf9f5cda3a2e9834d4da5ed32fc9ed003cc0823d69cd00a65f4",
     "io.grpc:grpc-util:" + _GRPC: "22dc43b43ed5d51e8ae22bfd363c00c8931486026285c50d66ee0531154dedf1",
     "io.perfmark:perfmark-api:0.27.0": "c7b478503ec524e55df19b424d46d27c8a68aeb801664fadd4f069b71f52d0f6",
-    "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa",
 }
 
 _NETTY = {
