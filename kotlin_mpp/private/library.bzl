@@ -2,7 +2,7 @@
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("//kotlin_mpp/private/native:compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native")
-load(":common.bzl", "SOURCE_FILES", "SRCJAR_ATTR", "add_sources", "module_name", "new_args", "unpack_srcjars")
+load(":common.bzl", "SOURCE_FILES", "SRCJAR_ATTR", "WORKER_REQUIREMENTS", "add_sources", "module_name", "new_args", "unpack_srcjars")
 load(":providers.bzl", "KtMppInfo", "KtNativeInfo")
 
 _PLATFORMS = ["jvm", "js", "native"]
@@ -15,7 +15,7 @@ def _compile_jvm(ctx, common_srcs):
     classpath = depset(transitive = [d.transitive_compile_time_jars for d in deps])
     jar = ctx.actions.declare_file(ctx.label.name + ".jar")
 
-    args = new_args(ctx)
+    args = new_args(ctx, use_always = True)
     args.add("-no-stdlib")
     args.add("-no-reflect")
     args.add("-jvm-target", ctx.attr.jvm_target)
@@ -32,6 +32,7 @@ def _compile_jvm(ctx, common_srcs):
         outputs = [jar],
         mnemonic = "KotlinMppJvm",
         progress_message = "Compiling Kotlin/JVM %{label}",
+        execution_requirements = WORKER_REQUIREMENTS,
     )
     return jar, JavaInfo(
         output_jar = jar,
@@ -45,7 +46,7 @@ def _compile_js(ctx, common_srcs, dep_klibs):
     srcs = unpack_srcjars(ctx, ctx.files.js_srcs, "js")
     klib = ctx.actions.declare_file(ctx.label.name + ".js.klib")
 
-    args = new_args(ctx)
+    args = new_args(ctx, use_always = True)
     args.add("-Xir-produce-klib-file")
     args.add("-ir-output-dir", klib.dirname)
     args.add("-ir-output-name", klib.basename[:-len(".klib")])
@@ -61,6 +62,7 @@ def _compile_js(ctx, common_srcs, dep_klibs):
         outputs = [klib],
         mnemonic = "KotlinMppJs",
         progress_message = "Compiling Kotlin/JS %{label}",
+        execution_requirements = WORKER_REQUIREMENTS,
     )
     return klib
 
