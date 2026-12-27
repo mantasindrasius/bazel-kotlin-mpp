@@ -8,7 +8,7 @@ Bazel rules for Kotlin Multiplatform, using Kotlin 2.5.0 and Bazel 9.4.0.
 | --- | --- | --- |
 | JVM | `kt_mpp_library` | any `java_binary` / `java_test` |
 | JS | `kt_mpp_library` | `kt_mpp_js_binary` |
-| Native | `kt_mpp_library`, `kt_native_library`, `kt_native_import`, `kt_native_cinterop`, `kt_native_rust_interop` | `kt_native_binary`, `kt_native_test` |
+| Native | `kt_mpp_library`, `kt_native_library`, `kt_native_import`, `kt_native_cinterop`, `kt_native_rust_interop` | `kt_native_binary`, `kt_native_shared_library`, `kt_android_aar`, `kt_native_test` |
 
 `rules_kotlin` 2.5.0 has no multiplatform, JS or Native rules, so this repo calls the Kotlin
 compiler directly. JVM outputs provide `JavaInfo`, so `java_*` targets can depend on them.
@@ -51,6 +51,7 @@ and Windows x64. Each compiles libraries for every platform. Programs and tests 
 
 | Platform | On Linux x64 | On a Mac | On Windows x64 |
 | --- | --- | --- | --- |
+| `android_arm64`, `android_x64`, `android_arm32`, `android_x86` | programs | programs | programs |
 | `linux_x64` | programs, tests | programs | programs |
 | `linux_arm64` | programs, tests under QEMU | programs | programs |
 | `linux_arm32_hfp` (deprecated by Kotlin) | programs | programs | programs |
@@ -58,6 +59,8 @@ and Windows x64. Each compiles libraries for every platform. Programs and tests 
 | `mingw_x64` (Windows) | programs | programs | programs, tests |
 
 Linking for `macos_arm64` uses the Xcode of the Mac, version 15.4 or later.
+
+"Programs" includes shared libraries (`kt_native_shared_library`).
 
 ### Dependencies that differ by OS
 
@@ -96,6 +99,45 @@ use_repo(kotlin_mpp, "kotlinx_io_bytestring")
 A library's own dependencies are not resolved: declare each with `native_klib` and list it in `deps`.
 
 See [`examples/native`](examples/native) for a complete example.
+
+### Android: calling Kotlin/Native from Kotlin/JVM
+
+A JVM, on Android or on a desktop machine, calls Kotlin/Native through JNI:
+
+```starlark
+kt_mpp_library(
+    name = "greeter",
+    common_srcs = ["common/Greeter.kt"],  # expect fun greet(name: String): String
+    jvm_srcs = ["jvm/Greeter.kt"],        # calls an external fun, after System.loadLibrary("greeter")
+    native_deps = ["@rules_kotlin_mpp//kotlin_mpp/jni"],
+    native_srcs = ["native/Greeter.kt"],  # @CName("Java_example_greeter_NativeGreeter_greet") fun ...
+    platforms = ["jvm", "native"],
+)
+
+kt_native_shared_library(
+    name = "greeter_native",
+    library_name = "greeter",
+    deps = [":greeter"],
+)
+
+kt_android_aar(
+    name = "greeter_android",
+    library = ":greeter",
+    native_libs = [":greeter_native"],
+    package_name = "example.greeter",
+)
+```
+
+- `kt_android_aar` builds the native library for each Android platform in `platforms`, by default `android_arm64` and
+  `android_x64`, and packages it with the classes. It needs no Android SDK or NDK. Use the AAR in Gradle, or with
+  `aar_import` of `rules_android`. The app must depend on the Kotlin standard library.
+- `//kotlin_mpp/jni` has the JNI types in the package `platform.android`, where Kotlin/Native has them on Android. The
+  same code then also runs on a desktop JVM, so a `java_test` can cover it without a device. Building it for a desktop
+  machine needs a C++ toolchain.
+- The Kotlin/JVM code cannot use the Android SDK or Android resources.
+
+See [`examples/android`](examples/android) for a complete example. Its `run_on_device.sh` runs the test on an Android
+device or emulator.
 
 ### Calling C and C++
 

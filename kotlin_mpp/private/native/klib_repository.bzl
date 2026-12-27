@@ -53,6 +53,8 @@ def klib_url_path(artifact, target):
     if len(parts) not in (3, 4):
         fail("%r is not group:name:version or group:name:version:classifier" % artifact)
     group, name, version = parts[:3]
-    module = "%s-%s" % (name, target.replace("_", ""))
+
+    # Published modules are named after Gradle's targets, which call Android "androidNative".
+    module = "%s-%s" % (name, target.replace("android_", "androidnative").replace("_", ""))
     file = "-".join([module, version] + parts[3:])
     return "%s/%s/%s/%s.klib" % (group.replace(".", "/"), module, version, file)

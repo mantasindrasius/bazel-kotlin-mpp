@@ -1,7 +1,7 @@
 """The kt_native_* rules."""
 
-load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo")
-load(":compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native", "link_native", "native_toolchain")
+load("//kotlin_mpp/private:providers.bzl", "KtNativeInfo", "KtNativeSharedLibraryInfo")
+load(":compile.bzl", "KONAN_LAUNCHER_ATTR", "NATIVE_TOOLCHAIN_TYPE", "compile_native", "link_native", "link_native_shared", "native_toolchain")
 
 _COMMON_ATTRS = KONAN_LAUNCHER_ATTR | {
     "associates": attr.label_list(
@@ -18,12 +18,15 @@ _COMMON_ATTRS = KONAN_LAUNCHER_ATTR | {
     "srcs": attr.label_list(allow_files = [".kt"]),
 }
 
-_RUNNABLE_ATTRS = _COMMON_ATTRS | {
-    "env": attr.string_dict(doc = "Environment variables for `bazel run` and `bazel test`."),
+_LINKED_ATTRS = _COMMON_ATTRS | {
     "platform": attr.label(
         doc = "The platform to build for, e.g. `@rules_kotlin_mpp//kotlin_mpp/platforms:mingw_x64`. " +
               "The default is the one of the build (`--platforms`). It applies to all dependencies too.",
     ),
+}
+
+_RUNNABLE_ATTRS = _LINKED_ATTRS | {
+    "env": attr.string_dict(doc = "Environment variables for `bazel run` and `bazel test`."),
 }
 
 def _platform_transition_impl(settings, attr):
@@ -70,13 +73,16 @@ kt_native_library = rule(
     toolchains = [NATIVE_TOOLCHAIN_TYPE],
 )
 
-def _kt_native_binary_impl(ctx):
+def _main_info(ctx, holds):
+    """Returns the library to link: the one compiled from srcs, or else the only dependency."""
     if ctx.files.srcs:
-        info = compile_native(ctx, ctx.files.srcs, _infos(ctx.attr.deps), associates = _infos(ctx.attr.associates))
-    elif len(ctx.attr.deps) == 1:
-        info = ctx.attr.deps[0][KtNativeInfo]
-    else:
-        fail("%s: without srcs, deps must be the one library that holds main()" % ctx.label)
+        return compile_native(ctx, ctx.files.srcs, _infos(ctx.attr.deps), associates = _infos(ctx.attr.associates))
+    if len(ctx.attr.deps) != 1:
+        fail("%s: without srcs, deps must be the one library that holds %s" % (ctx.label, holds))
+    return ctx.attr.deps[0][KtNativeInfo]
+
+def _kt_native_binary_impl(ctx):
+    info = _main_info(ctx, "main()")
     entry = ["-entry", ctx.attr.entry_point] if ctx.attr.entry_point else []
     program = link_native(ctx, info, ctx.label.name, entry + ctx.attr.linkopts)
     return [
@@ -93,6 +99,31 @@ kt_native_binary = rule(
     },
     cfg = _platform_transition,
     executable = True,
+    toolchains = [NATIVE_TOOLCHAIN_TYPE],
+)
+
+def _kt_native_shared_library_impl(ctx):
+    info = _main_info(ctx, "what to export")
+    name = ctx.attr.library_name or ctx.label.name
+    library, header = link_native_shared(ctx, info, name, ctx.attr.linkopts)
+    return [
+        DefaultInfo(files = depset([library]), runfiles = _runfiles(ctx, [library])),
+        KtNativeSharedLibraryInfo(header = header, library = library, target = native_toolchain(ctx).target),
+        OutputGroupInfo(header = depset([header])),
+    ]
+
+kt_native_shared_library = rule(
+    implementation = _kt_native_shared_library_impl,
+    doc = """Links a shared library for the target platform, or for `platform`.
+
+It exports the public declarations of `srcs`, or of the only library in `deps`, to C, and functions marked with
+`@CName` under that name. A JVM loads it with `System.loadLibrary`. `--output_groups=header` builds its C header.""",
+    attrs = _LINKED_ATTRS | {
+        "library_name": attr.string(doc = "The name to load the library by, without `lib` and the extension. The target's name by default."),
+        "linkopts": attr.string_list(doc = "Extra compiler flags for linking."),
+    },
+    cfg = _platform_transition,
+    provides = [KtNativeSharedLibraryInfo],
     toolchains = [NATIVE_TOOLCHAIN_TYPE],
 )
 

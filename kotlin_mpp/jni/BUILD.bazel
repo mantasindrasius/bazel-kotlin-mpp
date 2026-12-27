@@ -1,0 +1,26 @@
+load("//kotlin_mpp:defs.bzl", "kt_native_cinterop", "kt_native_library")
+
+package(default_visibility = ["//visibility:public"])
+
+# The types of jni.h in the package platform.android, where Kotlin/Native has them on Android. The same JNI code then
+# also builds for the JVM of a desktop machine.
+alias(
+    name = "jni",
+    actual = select({
+        "@platforms//os:android": ":android",
+        "//conditions:default": ":desktop",
+    }),
+)
+
+kt_native_library(
+    name = "android",
+    srcs = ["Empty.kt"],
+    tags = ["manual"],
+)
+
+kt_native_cinterop(
+    name = "desktop",
+    package_name = "platform.android",
+    library = "@rules_java//toolchains:jni",
+    tags = ["manual"],
+)
