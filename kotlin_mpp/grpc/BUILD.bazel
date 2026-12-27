@@ -1,18 +1,35 @@
-load("@rules_java//java:defs.bzl", "java_import")
+load("@rules_java//java:defs.bzl", "java_import", "java_library")
 
 package(default_visibility = ["//visibility:public"])
 
-# What the code of kt_jvm_grpc_library needs. protobuf itself comes from the workspace's `protobuf` module.
+# grpc-java, grpc-kotlin and coroutines, without protobuf. Google's messages and those of kotlinx-rpc need different ones.
 java_import(
-    name = "runtime",
+    name = "grpc_java",
     jars = ["@kotlin_mpp_grpc//:jars"],
     exports = ["@kotlin_mpp_coroutines_core"],
+)
+
+# What the code of kt_jvm_grpc_library needs. protobuf itself comes from the workspace's `protobuf` module.
+java_library(
+    name = "runtime",
+    exports = [":grpc_java"],
     runtime_deps = ["@protobuf//java/core"],
 )
 
-# A network transport.
+# A network transport for the JVM.
 java_import(
     name = "netty",
     jars = ["@kotlin_mpp_grpc_netty//:jars"],
-    deps = [":runtime"],
+    deps = [":grpc_java"],
+)
+
+# Clients and servers of kotlinx-rpc, for common code. On the JVM they need a transport too, such as `netty`.
+alias(
+    name = "kotlinx_rpc_client",
+    actual = "@kotlin_mpp_rpc_grpc_client",
+)
+
+alias(
+    name = "kotlinx_rpc_server",
+    actual = "@kotlin_mpp_rpc_grpc_server",
 )
