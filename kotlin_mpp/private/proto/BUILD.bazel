@@ -1,0 +1,41 @@
+load("@protobuf//bazel/toolchains:proto_lang_toolchain.bzl", "proto_lang_toolchain")
+load("//kotlin_mpp:defs.bzl", "kt_mpp_library")
+load(":srcjar.bzl", "proto_srcjar")
+
+# protoc's own generator of builders for the Java messages.
+proto_lang_toolchain(
+    name = "kotlin_jvm_generator",
+    command_line = "--kotlin_out=$(OUT)",
+    mnemonic = "KotlinMppProtoJvm",
+    output_files = "single",
+    progress_message = "Generating Kotlin/JVM for %{label}",
+    visibility = ["//visibility:public"],
+)
+
+proto_srcjar(
+    name = "well_known_types",
+    generator = ":kotlin_jvm_generator",
+    deps = [
+        "@protobuf//:any_proto",
+        "@protobuf//:api_proto",
+        "@protobuf//:duration_proto",
+        "@protobuf//:empty_proto",
+        "@protobuf//:field_mask_proto",
+        "@protobuf//:source_context_proto",
+        "@protobuf//:struct_proto",
+        "@protobuf//:timestamp_proto",
+        "@protobuf//:type_proto",
+        "@protobuf//:wrappers_proto",
+    ],
+)
+
+kt_mpp_library(
+    name = "kotlin_jvm_runtime",
+    jvm_exports = ["@protobuf//java/core"],
+    jvm_srcs = [
+        ":well_known_types",
+        "@kotlin_mpp_protobuf_kotlin//:srcs",
+    ],
+    platforms = ["jvm"],
+    visibility = ["//visibility:public"],
+)
